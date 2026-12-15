@@ -187,41 +187,63 @@ a.play{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;bor
 textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px;font:14px/1.4 monospace;direction:ltr}
 </style>
 <section id="v-settings">
-  <h2 id="setTitle">البيانات الأساسية</h2>
+  <div class="onb" id="onbBox">
+    <h2>أهلاً بك في رحلة الحفظ</h2>
+    <p>عرّفنا بحفظك في خطوات قصيرة، ثم تظهر لك خطة كل يوم.</p>
+    <div class="onb-r"><b>عندك بيانات من قبل؟</b><span>استرجعها من ملف النسخة الاحتياطية بدل البدء من جديد.</span><button type="button" data-act="restoreFile">استعادة من ملف</button></div>
+  </div>
+  <h2 id="setTitle">الإعدادات</h2>
   <form class="form" id="setForm">
+    <div class="grp full"><span class="gn">١</span><div><b>عنك</b><small>الاسم الذي يظهر في التطبيق</small></div></div>
     <div class="full"><label for="fName">الاسم</label><input id="fName" autocomplete="name" placeholder="اكتب اسمك"></div>
+    <div class="grp full"><span class="gn">٢</span><div><b>موضع الحفظ</b><small>أين وصلت في حفظك الآن</small></div></div>
     <div><label for="fDir">اتجاه الحفظ</label><select id="fDir"><option value="back">من الناس صعوداً نحو البقرة</option><option value="fwd">من الفاتحة نزولاً نحو الناس</option></select></div>
     <div><label for="fSurah">موضع الحفظ الحالي — السورة</label><select id="fSurah"></select></div>
     <div><label for="fAyah">الآية</label><input id="fAyah" type="number" min="1" inputmode="numeric"></div>
     <div><label for="fPage">الصفحة (الوجه)</label><input id="fPage" type="number" min="1" max="604" inputmode="numeric"><div class="hint" id="pageHint">تُحسب تقريبياً من السورة والآية، ويمكنك تعديلها.</div></div>
-    <div class="full"><label>نوع المراجعة</label><div class="chk"><label><input type="checkbox" id="fTs"> مراجعة صغرى (القريب المحفوظ)</label><label><input type="checkbox" id="fTk"> مراجعة كبرى (دورة على كل المحفوظ)</label></div></div>
+    <div class="grp full"><span class="gn">٣</span><div><b>المقادير اليومية</b><small>كم تحفظ وكم تسمّع كل يوم</small></div></div>
     <div><label for="fM">أوجه الحفظ الجديد يومياً</label><input id="fM" type="number" min="0" step="0.5" inputmode="decimal"></div>
     <div><label for="fT">أوجه التسميع (الاستماع) يومياً</label><input id="fT" type="number" min="0" inputmode="numeric"><div class="hint">عدد الأوجه المطلوب أن يُسمَّع لك</div></div>
+    <div class="grp full"><span class="gn">٤</span><div><b>المراجعة</b><small>الصغرى للقريب، والكبرى دورة على كل المحفوظ</small></div></div>
+    <div class="full"><label>نوع المراجعة</label><div class="chk"><label><input type="checkbox" id="fTs"> مراجعة صغرى (القريب المحفوظ)</label><label><input type="checkbox" id="fTk"> مراجعة كبرى (دورة على كل المحفوظ)</label></div></div>
     <div><label for="fSm">طريقة المراجعة الصغرى</label><select id="fSm"><option value="days">ما حفظته في آخر أيام حفظ</option><option value="pages">عدد ثابت من الأوجه</option></select></div>
-    <div id="fSdBox"><label for="fSd">عدد أيام الحفظ الأخيرة</label><input id="fSd" type="number" min="1" max="30" inputmode="numeric"><div class="hint">مثلاً 4: تُراجَع كل الأوجه التي حفظتها في آخر 4 أيام حفظت فيها، وتتحدّث وحدها كل يوم</div></div>
+    <div id="fSdBox"><label for="fSd">عدد أيام الحفظ الأخيرة</label><input id="fSd" type="number" min="1" max="30" inputmode="numeric"><div class="hint">تُراجَع أوجه آخر أيام حفظت فيها، وتتحدّث كل يوم</div></div>
     <div id="fSBox"><label for="fS">أوجه المراجعة الصغرى يومياً</label><input id="fS" type="number" min="0" inputmode="numeric"><div class="hint">آخر ما حفظته ملاصقاً لموضع الحفظ</div></div>
     <div><label for="fK">أوجه المراجعة الكبرى يومياً</label><input id="fK" type="number" min="0" inputmode="numeric"></div>
     <div class="full"><label for="fKd">اتجاه المراجعة الكبرى</label><select id="fKd"><option value="edge">من الناس إلى موضع الحفظ</option><option value="front">من موضع الحفظ إلى الناس</option></select></div>
+    <div class="grp full"><span class="gn">٥</span><div><b>الوقفات والاستماع</b><small>متى تتوقف للمراجعة، ومن تسمع</small></div></div>
     <div><label for="fPe">التوقف عن الحفظ للمراجعة بعد كل (جزء)</label><input id="fPe" type="number" min="0" max="30" inputmode="numeric"><div class="hint">مثلاً 15 — اكتب 0 لإلغاء التنبيه</div></div>
     <div><label for="fRec">القارئ المفضّل</label><select id="fRec"></select></div>
     <div class="full row"><button class="pri" type="submit" id="saveBtn">حفظ</button><span id="saveMsg" class="mut" role="status"></span></div>
   </form>
-  <h3>العمل دون إنترنت</h3>
-  <p class="mut" id="offSt">يعمل التطبيق دون إنترنت بعد أول فتح. حمّل خط المصحف والتلاوات ليعمل كل شيء دون اتصال.</p>
-  <div class="row"><button class="pri" id="dlText">تحميل المصحف (الخط) — نحو 37 م.ب</button></div>
-  <div class="form" style="margin-top:12px">
-    <div><label for="dlRec">القارئ</label><select id="dlRec"></select></div>
-    <div><label for="dlRange">المقدار</label><select id="dlRange"><option value="ward">ورد اليوم والمؤجلات</option><option value="mem">كل ما حفظته</option><option value="juz">جزء محدد</option><option value="all">المصحف كاملاً</option></select></div>
-    <div id="dlJuzBox" hidden><label for="dlJuz">الجزء</label><select id="dlJuz"></select></div>
-  </div>
-  <div class="row"><button class="pri" id="dlAudio">تحميل التلاوة</button><button id="dlStop">إيقاف التحميل</button><button id="dlClear">حذف التلاوات المحمّلة</button></div>
-  <div class="bar"><i id="dlBar" style="width:0"></i></div>
-  <div id="dlMsg" class="mut" role="status"></div>
-  <h3>نسخة احتياطية</h3>
-  <p class="mut">تُحفظ بياناتك تلقائياً في هذا الجهاز. ويمكنك أيضاً نسخها يدوياً واستعادتها.</p>
-  <div class="row"><button id="copyBk">نسخ البيانات</button><button id="impBk">استعادة من النص الملصق</button><button id="resetBtn">مسح كل البيانات</button></div>
-  <textarea id="bkText" aria-label="نص النسخة الاحتياطية" placeholder="الصق هنا نص النسخة الاحتياطية"></textarea>
-  <div id="resetBox"></div>
+
+  <details class="sec" open id="bkSec">
+    <summary>حفظ بياناتك</summary>
+    <p class="mut" id="saveSt">بياناتك تُحفظ تلقائياً في هذا الجهاز مع كل تغيير.</p>
+    <div class="tip" id="storeTip" hidden></div>
+    <div class="row"><button class="pri" type="button" data-act="backupFile">تنزيل نسخة احتياطية</button><button type="button" data-act="restoreFile">استعادة من ملف</button></div>
+    <input type="file" id="bkFile" accept="application/json,.json,text/plain" hidden>
+    <details class="sub"><summary>نسخ ولصق كنص</summary>
+      <div class="row"><button id="copyBk">نسخ البيانات</button><button id="impBk">استعادة من النص الملصق</button></div>
+      <textarea id="bkText" aria-label="نص النسخة الاحتياطية" placeholder="الصق هنا نص النسخة الاحتياطية"></textarea>
+    </details>
+    <div class="row"><button id="resetBtn" class="danger">مسح كل البيانات</button></div>
+    <div id="resetBox"></div>
+  </details>
+
+  <details class="sec">
+    <summary>العمل دون إنترنت</summary>
+    <p class="mut" id="offSt">يعمل التطبيق دون إنترنت بعد أول فتح. حمّل خط المصحف والتلاوات ليعمل كل شيء دون اتصال.</p>
+    <div class="row"><button class="pri" id="dlText">تحميل المصحف (الخط) — نحو 37 م.ب</button></div>
+    <div class="form" style="margin-top:12px">
+      <div><label for="dlRec">القارئ</label><select id="dlRec"></select></div>
+      <div><label for="dlRange">المقدار</label><select id="dlRange"><option value="ward">ورد اليوم والمؤجلات</option><option value="mem">كل ما حفظته</option><option value="juz">جزء محدد</option><option value="all">المصحف كاملاً</option></select></div>
+      <div id="dlJuzBox" hidden><label for="dlJuz">الجزء</label><select id="dlJuz"></select></div>
+    </div>
+    <div class="row"><button class="pri" id="dlAudio">تحميل التلاوة</button><button id="dlStop">إيقاف التحميل</button><button id="dlClear">حذف التلاوات المحمّلة</button></div>
+    <div class="bar"><i id="dlBar" style="width:0"></i></div>
+    <div id="dlMsg" class="mut" role="status"></div>
+  </details>
 </section>
 
 </main>
@@ -266,7 +288,22 @@ try{const raw=localStorage.getItem("hifz-v1");if(raw)S=Object.assign(fresh(),JSO
 
 /* ---------- storage: account db with local fallback ---------- */
 let db=null,docRef=null,saveT=null,writing=false,pending=false;
-function save(){S.ts=Date.now();try{localStorage.setItem("hifz-v1",JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(push,700)}
+/* ---------- durable storage: every change goes to localStorage and IndexedDB ---------- */
+const IDB={p:null,open(){if(!this.p)this.p=new Promise((res,rej)=>{try{const r=indexedDB.open("hifz",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return this.p},
+ async get(k){try{const d=await this.open();return await new Promise(res=>{const q=d.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}},
+ async set(k,v){try{const d=await this.open();return await new Promise(res=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false)})}catch(e){return false}}};
+let idbT=null,lastSaved=0,persistAsked=false;
+function writeNow(){const j=JSON.stringify(S);let ok=true;try{localStorage.setItem("hifz-v1",j)}catch(e){ok=false}IDB.set("state",j);if(S.name)IDB.set("day-"+today(),j);lastSaved=Date.now();saveState(ok)}
+function save(){S.ts=Date.now();try{localStorage.setItem("hifz-v1",JSON.stringify(S))}catch(e){}clearTimeout(idbT);idbT=setTimeout(writeNow,250);clearTimeout(saveT);saveT=setTimeout(push,700);
+ if(!persistAsked&&S.name&&navigator.storage&&navigator.storage.persist){persistAsked=true;navigator.storage.persist().then(()=>saveState(true)).catch(()=>{})}}
+addEventListener("pagehide",()=>{if(S.ts)writeNow()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&S.ts)writeNow()});
+const standalone=()=>!!(navigator.standalone||(matchMedia&&matchMedia("(display-mode: standalone)").matches));
+async function saveState(ok){const el=document.getElementById("saveSt");if(!el)return;let pers=false;try{pers=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():false}catch(e){}
+ el.textContent=(ok===false?"تعذّر الحفظ في هذا المتصفح — نزّل نسخة احتياطية الآن.":"تُحفظ بياناتك تلقائياً مع كل تغيير"+(lastSaved?" — آخر حفظ "+new Date(lastSaved).toLocaleTimeString("ar-SA",{hour:"numeric",minute:"2-digit"}):"")+".");
+ const tip=document.getElementById("storeTip");if(tip){const show=!standalone();tip.hidden=!show;tip.innerHTML=show?"<b>حتى لا تضيع بياناتك:</b> افتح التطبيق دائماً من أيقونته في الشاشة الرئيسية. كل مكان تفتحه منه (Safari، أو رابط داخل تطبيق آخر، أو التصفح الخاص) له ذاكرة منفصلة، والتصفح الخاص يمسحها عند الإغلاق. لإضافة الأيقونة: زر المشاركة ← «إضافة إلى الشاشة الرئيسية». وانقل بياناتك إليها بملف النسخة الاحتياطية.":""}}
+/* if localStorage was emptied but IndexedDB still holds the data, bring it back */
+IDB.get("state").then(j=>{if(!j)return;try{const o=JSON.parse(j);if(o&&o.name&&((o.ts||0)>(S.ts||0)||!S.name)){S=Object.assign(fresh(),o);try{localStorage.setItem("hifz-v1",j)}catch(e){}boot();umsg("استُرجعت بياناتك المحفوظة",false)}}catch(e){}});
 async function push(){if(!docRef)return;if(writing){pending=true;return}writing=true;try{await docRef.set(JSON.parse(JSON.stringify(S)))}catch(e){}writing=false;if(pending){pending=false;push()}}
 (async()=>{try{if(!window.claude||!claude.use)return;const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);if(!d||!u)return;const id=await u.id();if(!id)return;db=d;docRef=db.doc("data/users/"+id+"/state");const snap=await docRef.get();if(snap.exists){const r=snap.data();if(r&&(r.ts||0)>(S.ts||0)){S=Object.assign(fresh(),JSON.parse(JSON.stringify(r)));try{localStorage.setItem("hifz-v1",JSON.stringify(S))}catch(e){}boot()}else if((S.ts||0)>(r?.ts||0))push()}else if(!snap.metadata||snap.metadata.fromCache===false){if(S.name)push()}}catch(e){}})();
 
@@ -441,7 +478,7 @@ function renderLog(){
   h+=`<div class="je"><div><div class="t">${JK[e.kind]}${extra}${e.tid?' <span class="mut" style="font-weight:400;font-size:13px">من خطة اليوم</span>':""}</div><div class="d">${what}${why?"<br>"+why:""}</div></div><div class="a">${e.kind==="pos"?"":`<button data-act="jEdit" data-id="${e.id}">تعديل</button>`}<button data-act="jDel" data-id="${e.id}">حذف</button></div></div>`});
  $("jlist").innerHTML=h+"</div>"}
 function render(){renderHeader();renderToday();renderLog();renderStats();renderJuz();
- $("setTitle").textContent=S.name?"البيانات الأساسية":"مرحباً بك — سجِّل بياناتك لنبدأ";$("saveBtn").textContent=S.name?"حفظ":"ابدأ رحلتي"}
+ document.body.classList.toggle("onb",!S.name);$("onbBox").hidden=!!S.name;$("setTitle").textContent=S.name?"الإعدادات":"بياناتك";$("saveBtn").textContent=S.name?"حفظ":"ابدأ رحلتي"}
 function show(){let v=(location.hash||"#today").slice(1);if(!S.name)v="settings";if(v==="mushaf"){if(window.openMushaf)window.openMushaf();v="today"}if(!["today","log","stats","juz","settings"].includes(v))v="today";document.querySelectorAll("main section").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===v))}
 
 /* ---------- events ---------- */
@@ -482,6 +519,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  if(a==="listen"){openMushaf(+b.dataset.p,{play:true,end:+b.dataset.e,rec:S.rec});return}
  if(a==="openM"){openMushaf(+b.dataset.p);return}
  if(a==="resetNo"){$("resetBox").innerHTML="";return}
+ if(a==="backupFile"){const j=JSON.stringify(S,null,1),u=URL.createObjectURL(new Blob([j],{type:"application/json"})),x=document.createElement("a");x.href=u;x.download="rihlat-alhifz-"+today()+".json";document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);try{localStorage.setItem("hifz-lastbk",today())}catch(e){}umsg("نُزِّلت النسخة الاحتياطية — احفظها في «الملفات»",false);return}
+ if(a==="restoreFile"){$("bkFile").value="";$("bkFile").click();return}
  if(a==="dlgPos"){dlgPos();return}
  if(a==="dlgExtra"){dlgExtra(b.dataset.k);return}
  if(a==="dlgRetro"){dlgRetro(null);return}
@@ -622,7 +661,8 @@ $("dlClear").addEventListener("click",async()=>{if(!("caches"in window))return;a
 async function offState(){if(!("caches"in window))return;try{const a=await caches.open("mz-audio"),k=await a.keys(),t=await caches.open("mz-static"),tk=await t.keys();let est="";
  if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();est=" · المساحة المستخدمة: "+ar(Math.round((e.usage||0)/1048576))+" م.ب"}
  $("offSt").textContent=(tk.length>=79?"المصحف محمّل للعمل دون إنترنت":"المصحف غير محمّل بالكامل بعد")+" · ملفات التلاوة المحمّلة: "+ar(k.length)+est}catch(e){}}
-function boot(){rollover();fillForm();render();show()}
+$("bkFile").addEventListener("change",async()=>{const f=$("bkFile").files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o||typeof o!=="object"||!Array.isArray(o.pr))throw 0;snap("استُعيدت نسخة "+f.name);S=Object.assign(fresh(),o);save();writeNow();boot();umsg("استُعيدت بياناتك من الملف",true)}catch(e){umsg("الملف ليس نسخة احتياطية صالحة لرحلة الحفظ",false)}});
+function boot(){rollover();fillForm();render();show();saveState(true)}
 boot();offState();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 setInterval(()=>{if(S.plan&&S.plan.date!==today()){rollover();render()}},60000);
@@ -687,6 +727,47 @@ details.more[open] summary::after{transform:rotate(-135deg)}
 #dlg .form{box-shadow:none;border:0;padding:0;background:none}
 #dlg .box{background:var(--card)}
 .xtag{background:var(--gold)}
+
+/* ---- onboarding & tidy settings ---- */
+body.onb .strip,body.onb .legend,body.onb .kpis{display:none}
+body.onb header{padding:22px 0 18px}
+.onb{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:8px 0 16px;box-shadow:var(--shadow)}
+.onb[hidden]{display:none}
+.onb p{margin:4px 0 12px;color:var(--mut)}
+.onb-r{display:grid;gap:4px;background:var(--g2);border-radius:14px;padding:12px}
+.onb-r span{font-size:14px;color:var(--mut)}.onb-r button{justify-self:start;margin-top:6px}
+.grp{display:flex;align-items:center;gap:10px;padding-top:14px;margin-top:4px;border-top:1px solid var(--line)}
+.form>.grp:first-child{border-top:0;padding-top:0;margin-top:0}
+.grp .gn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--g);color:#f3e2b6;font-weight:700;font-size:15px}
+.grp b{display:block;font-size:17px}.grp small{display:block;color:var(--mut);font-size:13px}
+.form label{font-size:15px}
+.hint{font-size:12.5px!important}
+details.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 16px;margin-top:14px;box-shadow:var(--shadow)}
+details.sec>summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:17px;cursor:pointer;list-style:none}
+details.sec>summary::-webkit-details-marker,details.sub>summary::-webkit-details-marker{display:none}
+details.sec>summary::after,details.sub>summary::after{content:"";width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+details.sec[open]>summary::after,details.sub[open]>summary::after{transform:rotate(-135deg)}
+details.sec[open]{padding-bottom:16px}
+details.sec .form{box-shadow:none;padding:0;border:0;background:none}
+details.sub>summary{min-height:44px;display:flex;align-items:center;gap:8px;color:var(--mut);cursor:pointer;list-style:none}
+.tip{background:color-mix(in srgb,var(--gold) 12%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.7;margin:8px 0}
+.tip[hidden]{display:none}
+button.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+h2{font-size:26px}
+/* compact header on phones */
+@media(max-width:600px){
+ header{padding:18px 0 16px}
+ header h1{font-size:30px}
+ header .hi{font-size:14px;line-height:1.5}
+ .strip{height:26px;margin-top:12px}
+ .legend{font-size:11px;gap:4px 12px;margin-top:6px}
+ #stripNote{display:none}
+ .kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px;margin-top:12px}
+ .kpis div{padding:8px 6px;border-radius:12px;text-align:center}
+ .kpis b{font-size:20px}
+ .kpis span{font-size:11px;line-height:1.3;display:block}
+ h2{font-size:23px}
+}
 </style>
 </body>
 </html>
