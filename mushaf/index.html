@@ -34,8 +34,9 @@ body.imm .top{transform:translateY(-120%)!important;opacity:0}body.imm .player{t
 .l .e{color:var(--end)}
 .l .hd,.l .bs{color:var(--ink)}
 .l .hd{color:#1a1a1a;position:relative;z-index:1;font-size:1.12em}
-.l.sh{position:relative}
-.l.sh::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;border:.055em solid #26331f;box-shadow:inset 0 0 0 .07em #fbf6ea,inset 0 0 0 .1em #26331f;background:var(--orn-l) left center/calc(min(6em,30%)) 100% no-repeat,var(--orn-r) right center/calc(min(6em,30%)) 100% no-repeat,#fbf6ea}
+.l.shd{position:relative;height:1.62em;overflow:hidden;flex:none}
+.l.shd::before{content:"";position:absolute;inset:0;z-index:0;background:#fbf6ea}
+.l.shd::after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;z-index:2;pointer-events:none;border:.055em solid #26331f;background:var(--orn-l) left center/calc(min(6em,30%)) 100% no-repeat,var(--orn-r) right center/calc(min(6em,30%)) 100% no-repeat}
 .l span.sel{background:rgba(111,125,52,.16);border-radius:4px}
 .l span.hl{color:var(--hl);background:var(--hlbg)}
 .l span.e.hl{color:var(--hl)}
@@ -221,7 +222,7 @@ async function render(n){
  const bw=Math.min(W,fs*mx/100+2),short=d.lines.length<15;
  const txs=`font-size:${fs.toFixed(2)}px;width:${bw.toFixed(1)}px`+(land?`;height:${(15*fs*1.85).toFixed(0)}px;flex:none`:"");
  el.classList.toggle("land",land);
- el.innerHTML=`<div class="ph" style="width:${land?bw.toFixed(1)+"px":"auto"}"><span>${ar(s)} ${D.N[s-1]} (${ar(D.AY[s-1])})</span><span class="pn">${ar(n)}</span><span>الجزء ${ar(j)}</span></div>${wl?`<div class="ward">${wl}</div>`:""}<div class="tx${short?" short":""}" style="${txs}">${lines.map(x=>`<div class="l${x.c?" c":""}${x.gap?" g":""}${x.hd?" sh":""}">${x.h}</div>`).join("")}</div>`;
+ el.innerHTML=`<div class="ph" style="width:${land?bw.toFixed(1)+"px":"auto"}"><span>${ar(s)} ${D.N[s-1]} (${ar(D.AY[s-1])})</span><span class="pn">${ar(n)}</span><span>الجزء ${ar(j)}</span></div>${wl?`<div class="ward">${wl}</div>`:""}<div class="tx${short?" short":""}" style="${txs}">${lines.map(x=>`<div class="l${x.c?" c":""}${x.gap?" g":""}${x.hd?" shd":""}">${x.h}</div>`).join("")}</div>`;
  paintHL(el);if(st.active&&el.querySelector(".hl"))keepVisible();
 }
 function unrender(n){const el=book.children[n-1];if(el&&el.dataset.r==="1"){el.dataset.r="";el.innerHTML=""}}
