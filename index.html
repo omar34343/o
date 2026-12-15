@@ -59,12 +59,12 @@ nav a{flex:none;display:flex;align-items:center;min-height:48px;padding:0 14px;c
 nav a.on{color:var(--ink);border-color:var(--gold)}
 </style>
 <nav><div class="wrap" id="tabs">
-  <a href="#today" data-v="today">اليوم</a>
-  <a href="#mushaf" data-v="mushaf">المصحف</a>
-  <a href="#log" data-v="log">السجل</a>
-  <a href="#stats" data-v="stats">الإحصاءات</a>
-  <a href="#juz" data-v="juz">الأجزاء</a>
-  <a href="#settings" data-v="settings">الإعدادات</a>
+  <a href="#today" data-v="today"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M8 14h3v3H8z"/></svg><span>اليوم</span></a>
+  <a href="#mushaf" data-v="mushaf"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5z"/><path d="M12 6v14"/></svg><span>المصحف</span></a>
+  <a href="#log" data-v="log"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg><span>السجل</span></a>
+  <a href="#stats" data-v="stats"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg><span>الإحصاءات</span></a>
+  <a href="#juz" data-v="juz"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>الأجزاء</span></a>
+  <a href="#settings" data-v="settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>الإعدادات</span></a>
 </div></nav>
 
 <style>
@@ -369,14 +369,16 @@ function renderHeader(){
  $("kpis").innerHTML=[[memPages(),"وجهاً محفوظاً"],[memJuz(),"جزءاً مكتملاً"],[L.m,"حُفظ اليوم"],[L.r,"رُوجع اليوم"]].map(([v,l])=>`<div><b>${ar(v)}</b><span>${l}</span></div>`).join("");
 }
 const IC_PLAY='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-3px"><path d="M7 5v14l11-7z" fill="currentColor"/></svg>';
+const TI={m:'<path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5z"/><path d="M12 6v14"/>',s:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/>',k:'<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/>',p:'<path d="M8 5v14M16 5v14"/>',t:'<path d="M6 9a6 6 0 1 1 12 0c0 3-2 4-3 5.5S14 18 12 19.5 8.5 20 8 18"/><path d="M10 9a2 2 0 1 1 4 0"/>'};
+const ticon=k=>`<span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${TI[k]||TI.k}</svg></span>`;
 function taskCard(t,isDef){
  const tot=t.k==="t"?t.n:t.p.length,pc=Math.round(t.dn/tot*100),id=t.id;
  const rng=t.k==="t"?"سمّع "+ar(t.n)+" أوجه من حفظك الجديد والقريب":rangeTxt(t.p);
  const side=isDef?`<span class="tag ${t.pri}">${PRI[t.pri]}</span>`:`<span class="mut">${ar(t.dn)} / ${ar(tot)} أوجه</span>`;
- const head=`<div class="task-h"><b>${KN[t.k]}${isDef?' <span class="mut" style="font-size:14px">من '+esc(t.date)+'</span>':''}</b>${side}</div>`;
+ const head=`<div class="task-h"><b>${ticon(t.k)}${KN[t.k]}${isDef?' <span class="mut" style="font-size:14px">من '+esc(t.date)+'</span>':''}</b>${side}</div>`;
  const canRev=t.defId||t.tmr||t.deferred||(t.h&&t.h.length)||t.dn>0;
  const rev=canRev?`<button class="ghost" data-act="rev" data-id="${id}">تراجع</button>`:"";
- if(t.done)return`<div class="card done">${head}<div class="rng">${rng}</div><div class="row"><span class="mut">${t.tmr?"أُجِّل إلى الغد":t.deferred?"أُجِّل الباقي إلى المؤجلات":"تمّ بحمد الله"}</span>${rev}</div></div>`;
+ if(t.done)return`<div class="card done t-${t.k}">${head}<div class="rng">${rng}</div><div class="row"><span class="mut">${t.tmr?"أُجِّل إلى الغد":t.deferred?"أُجِّل الباقي إلى المؤجلات":"تمّ بحمد الله"}</span>${rev}</div></div>`;
  const rest=t.p?t.p.slice(t.dn):null;
  const listen=rest&&rest.length?`<button class="lis" data-act="listen" data-p="${Math.min(...rest)}" data-e="${Math.max(...rest)}">${IC_PLAY} استماع</button>`:"";
  const read=rest&&rest.length?`<button data-act="openM" data-p="${Math.min(...rest)}">قراءة في المصحف</button>`:"";
@@ -384,7 +386,7 @@ function taskCard(t,isDef){
  if(isDef)post=`<div class="row"><span class="mut">الأولوية:</span><div class="chips">${Object.keys(PRI).map(k=>`<button class="${t.pri===k?"on":""}" data-act="pri" data-id="${id}" data-pri="${k}">${PRI[k]}</button>`).join("")}</div></div><div class="row"><button data-act="tmr" data-id="${id}">إلى الغد</button><button data-act="drop" data-id="${id}">حذف</button></div>`;
  else if(t.k==="m"||t.k==="t")post=`<div class="row"><button data-act="tmr" data-id="${id}">تأجيل إلى الغد</button></div>`;
  else post=`<div class="row"><button data-act="dlgExtra" data-k="${t.k==="s"?"s":"k"}">إضافة زيادة</button></div><div class="row"><span class="mut">تأجيل:</span><div class="chips"><button data-act="tmr" data-id="${id}">إلى الغد</button>${Object.keys(PRI).map(k=>`<button data-act="defer" data-id="${id}" data-pri="${k}">${PRI[k]}</button>`).join("")}</div></div>`;
- return`<div class="card">${head}<div class="rng">${rng}</div><div class="bar"><i style="width:${pc}%"></i></div>
+ return`<div class="card t-${t.k}">${head}<div class="rng">${rng}</div><div class="bar"><i style="width:${pc}%"></i></div>
  <div class="row"><button class="pri" data-act="done" data-id="${id}">${t.dn?"تمّ الباقي":"تمّ"}</button>${listen}${rev}</div>
  <details class="more"><summary>خيارات أخرى</summary>
   <div class="row"><input type="number" min="1" max="${tot-t.dn}" id="n-${id}" aria-label="عدد الأوجه المنجزة" placeholder="عدد الأوجه"><button data-act="part" data-id="${id}">سجّل جزئياً</button>${read}</div>${post}
@@ -626,5 +628,65 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch((
 setInterval(()=>{if(S.plan&&S.plan.date!==today()){rollover();render()}},60000);
 }
 </script>
+<style id="theme2">
+/* ===== v2 look: calm teal & gold with a light geometric pattern ===== */
+:root{--bg:light-dark(#f8f5ee,#0e1513);--card:light-dark(#ffffff,#16211e);--ink:light-dark(#18231f,#e9efe9);--mut:light-dark(#66736d,#9fb3ac);--g:light-dark(#0f5149,#1d6258);--g2:light-dark(#e9f1ed,#1a2925);--gold:light-dark(#b0832a,#d9b05a);--line:light-dark(#e6e0d2,#263530);--shadow:0 1px 2px rgba(20,40,35,.06),0 6px 18px rgba(20,40,35,.06)}
+body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%230f4c45' stroke-opacity='.045' stroke-width='1'%3E%3Cpath d='M32 8l7 17 17 7-17 7-7 17-7-17-17-7 17-7z'/%3E%3Cpath d='M15 15h34v34H15z' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E") repeat;}
+button{border-radius:12px;transition:background .15s,transform .1s}button:active{transform:scale(.98)}
+button.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--g) 88%,#fff),var(--g));border-color:transparent;box-shadow:0 2px 6px rgba(15,81,73,.25)}
+input,select,textarea{border-radius:12px;background:var(--card)}
+header{background:linear-gradient(160deg,#0f5149 0%,#0b3b35 70%,#0a332e 100%);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.08' stroke-width='1'%3E%3Cpath d='M32 8l7 17 17 7-17 7-7 17-7-17-17-7 17-7z'/%3E%3Cpath d='M15 15h34v34H15z' transform='rotate(45 32 32)'/%3E%3Cpath d='M15 15h34v34H15z'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(160deg,#145c53 0%,#0c3e38 65%,#0a302b 100%);padding:26px 0 22px;border-radius:0 0 28px 28px;box-shadow:0 10px 30px rgba(10,48,43,.25);position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(217,176,90,.28),transparent 70%)}
+header h1{font-size:clamp(30px,7vw,44px);color:#f3e2b6;letter-spacing:0}
+header .hi{opacity:.92;font-size:15px}
+.strip{height:38px;border-radius:12px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.strip .mem{background:linear-gradient(180deg,#e7c47a,#c99a3e)}
+.legend{font-size:12px}
+.kpis div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px 12px;backdrop-filter:blur(2px)}
+.kpis b{font-size:26px;color:#f3e2b6}
+/* navigation: top bar on wide screens, tab bar at the bottom on phones */
+nav{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav a{gap:6px;border-bottom-width:3px;border-radius:0}
+nav a svg{flex:none}
+@media(max-width:760px){
+ nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:40;border-bottom:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:0 -6px 20px rgba(20,40,35,.06)}
+ nav .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:0 4px;overflow:visible}
+ nav a{flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:4px 0;font-size:11px;border:0;position:relative}
+ nav a.on{color:var(--g)}
+ nav a.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 4px 4px;background:var(--gold)}
+ main{padding-bottom:110px!important}
+ #ubar{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+}
+:root[data-theme=dark] nav a.on,:root:not([data-theme=light]) nav a.on{}
+/* headings with a small ornament */
+h2{display:flex;align-items:center;gap:10px;color:var(--ink)}
+h2::before{content:"";flex:none;width:14px;height:14px;transform:rotate(45deg);border:2px solid var(--gold);border-radius:2px;box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 6px var(--gold)}
+h3{color:light-dark(#0f5149,#7fc9bd)}
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:var(--acc,var(--g))}
+.card.t-m{--acc:light-dark(#2f8f6f,#5cc39c)}.card.t-s{--acc:light-dark(#b8862f,#e0b45e)}.card.t-k{--acc:light-dark(#0f5149,#5db8aa)}.card.t-p{--acc:light-dark(#7a5ea8,#a98fd6)}.card.t-t{--acc:light-dark(#c0563f,#e98a73)}
+.card.done{opacity:.72;box-shadow:none}
+.task-h b{display:flex;align-items:center;gap:8px;font-size:18px}
+.ti{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:11px;background:color-mix(in srgb,var(--acc,var(--g)) 14%,transparent);color:var(--acc,var(--g));flex:none}
+.bar{height:8px;background:var(--g2)}.bar i{background:linear-gradient(90deg,var(--acc,var(--gold)),color-mix(in srgb,var(--acc,var(--gold)) 60%,#fff))}
+button.lis{background:linear-gradient(180deg,#c5523b,#a93f2b);border-color:transparent;box-shadow:0 2px 6px rgba(169,63,43,.25)}
+details.more summary{list-style:none}details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:"";width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline-start:8px;transition:transform .2s}
+details.more[open] summary::after{transform:rotate(-135deg)}
+.banner{background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--gold);box-shadow:var(--shadow);border-radius:16px}
+.empty{background:var(--card);border-radius:14px}
+.chips button{border-radius:99px}.chips button.on{background:var(--g)}
+.tag{border-radius:99px}
+/* log / stats / juz */
+.pos3 div,.big div,.jc,.je{background:var(--card);border-radius:16px;box-shadow:var(--shadow);border-color:var(--line)}
+.big b{color:light-dark(#0f5149,#e0b45e)}
+.jc.full{border-color:var(--gold);background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 8%,var(--card)),var(--card))}
+.day .tr{border-radius:99px}
+.form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+#dlg .form{box-shadow:none;border:0;padding:0;background:none}
+#dlg .box{background:var(--card)}
+.xtag{background:var(--gold)}
+</style>
 </body>
 </html>
