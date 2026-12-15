@@ -2,7 +2,15 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f5149">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="رحلة الحفظ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>رحلة الحفظ</title>
 <meta name="claude:search" content="تطبيق لإدارة حفظ القرآن الكريم ومراجعته: خطة يومية للحفظ الجديد والمراجعة الصغرى والكبرى والتسميع، مع ترحيل غير المنجز بأولويات، وعدّاد مراجعات لكل جزء، ووقفات مراجعة، واستماع لسور المصحف بأصوات ثلاثة قرّاء. واجهة عربية بألوان غلاف المصحف الأخضر والذهبي مع شريط يمثل صفحات المصحف الـ604، ومصحف مدمج بخط مصحف المدينة يُقلَّب بالسحب مع تمييز الآية المتابَعة باللون الأحمر.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -98,6 +106,16 @@ a.play{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;bor
 <main class="wrap">
 
 <section id="v-today">
+  <div class="install" id="installBox" hidden>
+    <div class="ih"><img src="apple-touch-icon.png" alt="" width="48" height="48"><div><b>افتحه كتطبيق بملء الشاشة</b><small>بدون شريط العنوان والأزرار، وبياناتك تبقى محفوظة فيه</small></div></div>
+    <ol>
+      <li>اضغط زر المشاركة <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg> في Safari</li>
+      <li>اختر «إضافة إلى الشاشة الرئيسية» <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-4px"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></li>
+      <li>تأكد أن «فتح كتطبيق ويب» مفعّل، ثم اضغط «إضافة»</li>
+    </ol>
+    <p class="mut">مهم: التطبيق من الأيقونة له ذاكرة منفصلة عن Safari. نزّل نسخة احتياطية الآن، ثم افتح الأيقونة واختر «استعادة من ملف».</p>
+    <div class="row"><button class="pri" data-act="backupFile">تنزيل نسخة احتياطية</button><button data-act="hideInstall">لاحقاً</button></div>
+  </div>
   <div id="banners"></div>
   <h2 id="todayTitle">خطة اليوم</h2>
   <div id="tasks"></div>
@@ -478,7 +496,7 @@ function renderLog(){
   h+=`<div class="je"><div><div class="t">${JK[e.kind]}${extra}${e.tid?' <span class="mut" style="font-weight:400;font-size:13px">من خطة اليوم</span>':""}</div><div class="d">${what}${why?"<br>"+why:""}</div></div><div class="a">${e.kind==="pos"?"":`<button data-act="jEdit" data-id="${e.id}">تعديل</button>`}<button data-act="jDel" data-id="${e.id}">حذف</button></div></div>`});
  $("jlist").innerHTML=h+"</div>"}
 function render(){renderHeader();renderToday();renderLog();renderStats();renderJuz();
- document.body.classList.toggle("onb",!S.name);$("onbBox").hidden=!!S.name;$("setTitle").textContent=S.name?"الإعدادات":"بياناتك";$("saveBtn").textContent=S.name?"حفظ":"ابدأ رحلتي"}
+ document.body.classList.toggle("onb",!S.name);if(typeof installUI==="function")installUI();$("onbBox").hidden=!!S.name;$("setTitle").textContent=S.name?"الإعدادات":"بياناتك";$("saveBtn").textContent=S.name?"حفظ":"ابدأ رحلتي"}
 function show(){let v=(location.hash||"#today").slice(1);if(!S.name)v="settings";if(v==="mushaf"){if(window.openMushaf)window.openMushaf();v="today"}if(!["today","log","stats","juz","settings"].includes(v))v="today";document.querySelectorAll("main section").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===v))}
 
 /* ---------- events ---------- */
@@ -520,6 +538,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  if(a==="openM"){openMushaf(+b.dataset.p);return}
  if(a==="resetNo"){$("resetBox").innerHTML="";return}
  if(a==="backupFile"){const j=JSON.stringify(S,null,1),u=URL.createObjectURL(new Blob([j],{type:"application/json"})),x=document.createElement("a");x.href=u;x.download="rihlat-alhifz-"+today()+".json";document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);try{localStorage.setItem("hifz-lastbk",today())}catch(e){}umsg("نُزِّلت النسخة الاحتياطية — احفظها في «الملفات»",false);return}
+ if(a==="hideInstall"){try{localStorage.setItem("hifz-hideinst",String(Date.now()))}catch(e){}$("installBox").hidden=true;return}
  if(a==="restoreFile"){$("bkFile").value="";$("bkFile").click();return}
  if(a==="dlgPos"){dlgPos();return}
  if(a==="dlgExtra"){dlgExtra(b.dataset.k);return}
@@ -662,7 +681,9 @@ async function offState(){if(!("caches"in window))return;try{const a=await cache
  if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();est=" · المساحة المستخدمة: "+ar(Math.round((e.usage||0)/1048576))+" م.ب"}
  $("offSt").textContent=(tk.length>=79?"المصحف محمّل للعمل دون إنترنت":"المصحف غير محمّل بالكامل بعد")+" · ملفات التلاوة المحمّلة: "+ar(k.length)+est}catch(e){}}
 $("bkFile").addEventListener("change",async()=>{const f=$("bkFile").files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o||typeof o!=="object"||!Array.isArray(o.pr))throw 0;snap("استُعيدت نسخة "+f.name);S=Object.assign(fresh(),o);save();writeNow();boot();umsg("استُعيدت بياناتك من الملف",true)}catch(e){umsg("الملف ليس نسخة احتياطية صالحة لرحلة الحفظ",false)}});
-function boot(){rollover();fillForm();render();show();saveState(true)}
+function installUI(){let hid=0;try{hid=+localStorage.getItem("hifz-hideinst")||0}catch(e){}const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ $("installBox").hidden=standalone()||!S.name||!ios||Date.now()-hid<3*864e5}
+function boot(){rollover();fillForm();render();show();saveState(true);installUI()}
 boot();offState();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 setInterval(()=>{if(S.plan&&S.plan.date!==today()){rollover();render()}},60000);
@@ -768,6 +789,17 @@ h2{font-size:26px}
  .kpis span{font-size:11px;line-height:1.3;display:block}
  h2{font-size:23px}
 }
+
+/* ---- installed app: full screen with safe areas ---- */
+header{padding-top:calc(env(safe-area-inset-top) + 18px)!important}
+@media(display-mode:standalone){header{border-radius:0 0 28px 28px}}
+.install{background:var(--card);border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));border-radius:18px;padding:16px;margin:4px 0 16px;box-shadow:var(--shadow)}
+.install[hidden]{display:none}
+.install .ih{display:flex;gap:12px;align-items:center}
+.install img{border-radius:12px;flex:none}
+.install b{display:block;font-size:17px}.install small{color:var(--mut);font-size:13px}
+.install ol{margin:12px 0 6px;padding-inline-start:22px;line-height:2}
+.install p{font-size:13.5px;margin:6px 0}
 </style>
 </body>
 </html>
