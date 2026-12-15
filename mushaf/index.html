@@ -15,10 +15,10 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;overflow:hidden;overscroll-behavior:none}
 button,select,input{font:inherit;color:inherit}
-body.imm .top,body.imm .player,body.imm .back{display:none!important}
-#book{touch-action:manipulation;position:fixed;left:0;right:0;top:var(--bt,0px);bottom:var(--bb,0px);display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+body.imm .top{transform:translateY(-120%)!important;opacity:0}body.imm .player{transform:translateY(160%)!important;opacity:0}body.imm .back{opacity:0;pointer-events:none}
+#book{touch-action:manipulation;position:fixed;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #book::-webkit-scrollbar{display:none}
-.pg{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;padding:10px 14px calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column}
+.pg{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column}
 .ph{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--olive);font-weight:600;padding:0 4px 6px;direction:rtl}
 .ph span{border-bottom:1.5px dashed currentColor;padding-bottom:2px;white-space:nowrap}
 .ph .pn{min-width:44px;text-align:center}
@@ -29,6 +29,7 @@ body.imm .top,body.imm .player,body.imm .back{display:none!important}
 .tx.short{justify-content:center;gap:.55em}
 .l{display:flex;justify-content:space-between;align-items:center;white-space:nowrap;line-height:1;direction:rtl}
 .l.c{justify-content:center}
+.l.g{gap:.12em}
 .l span{cursor:pointer;transition:color .15s}
 .l .e{color:var(--end)}
 .l .hd,.l .bs{color:var(--ink)}
@@ -47,42 +48,48 @@ body.imm .top,body.imm .player,body.imm .back{display:none!important}
 <div id="book" aria-label="صفحات المصحف"></div>
 
 <style>
-.top{position:fixed;top:0;inset-inline:0;z-index:20;background:var(--bar);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 6px) 10px 8px;display:flex;gap:8px;align-items:center;transform:none;--x:translateY(-110%);transition:transform .25s}
-.top.on{transform:none}
+.top{position:fixed;top:0;inset-inline:0;z-index:20;background:var(--bar);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 6px) 10px 8px;display:flex;gap:8px;align-items:center;transform:translateY(-120%);opacity:0;transition:transform .3s ease,opacity .3s ease}
+.top.on{transform:none;opacity:1}
 @media(max-width:420px){.top b{visibility:hidden}}
 .top b{flex:1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ib{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:12px;font-size:15px;padding:0 10px}
 .ib.pri{background:var(--olive);border-color:var(--olive);color:#fff}
 .night .ib.pri{color:#141414}
-.player{position:fixed;bottom:0;inset-inline:0;z-index:20;background:var(--bar);border-top:1px solid var(--line);padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);transform:translateY(110%);transition:transform .25s}
-.player.on{transform:none}
+.player{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:20;background:var(--bar);border:1px solid var(--line);border-radius:22px;box-shadow:0 6px 24px rgba(0,0,0,.14);padding:8px 10px;transform:translateY(160%);opacity:0;transition:transform .3s ease,opacity .3s ease}
+.player.on{transform:none;opacity:1}
 .prow{display:flex;gap:8px;align-items:center;justify-content:space-between}
-.now{font-size:14px;color:var(--mut);margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.now{font-size:13px;color:var(--mut);margin-top:2px}
 .now b{color:var(--ink);font-weight:600}
 .big{width:58px;height:58px;border-radius:50%;border:0;background:var(--hl);color:#fff;display:flex;align-items:center;justify-content:center}
 .ib{display:inline-flex;align-items:center;justify-content:center}
 .ib[hidden]{display:none}
-.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
-.opts[hidden]{display:none}
-.opts label{font-size:12px;color:var(--mut);display:block}
-.opts select{width:100%;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;font-size:16px}
+.scrim{position:fixed;inset:0;z-index:33;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.osheet{position:fixed;left:0;right:0;bottom:0;z-index:34;background:var(--bar);border-radius:20px 20px 0 0;padding:8px 16px calc(env(safe-area-inset-bottom) + 16px);max-height:80vh;overflow-y:auto;transform:translateY(105%);transition:transform .32s ease;box-shadow:0 -8px 30px rgba(0,0,0,.15)}
+.osheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
+.ohead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.ohead>div>b{font-size:17px}
+.otabs{margin-bottom:12px}
+.opane[hidden]{display:none}
+.ogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:6px}
+.note{font-size:13px;color:var(--mut);margin:6px 0}
+.osheet label{font-size:12px;color:var(--mut);display:block}
+.osheet select{width:100%;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;font-size:16px}
 .tog{display:flex;align-items:center;gap:8px;font-size:14px;min-height:40px}
 .tog input{width:20px;height:20px;accent-color:var(--olive)}
 .back{position:fixed;z-index:15;bottom:calc(env(safe-area-inset-bottom) + 18px);left:50%;transform:translateX(-50%);background:var(--hl);color:#fff;border:0;border-radius:99px;padding:10px 18px;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.2);display:none}
-.back{bottom:calc(var(--bb,0px) + env(safe-area-inset-bottom) + 14px)!important}
-.opts{max-height:46vh;overflow-y:auto}
-.rng{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
-.rng>label{font-size:14px!important;color:var(--ink)!important;font-weight:600}
+.back{bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transition:opacity .3s}
 .seg{display:flex;gap:6px;margin:6px 0}
 .seg button{flex:1;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .seg button.on{background:var(--olive);border-color:var(--olive);color:#fff}
 .rin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .rin[hidden]{display:none}
 .rin input,.rin select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;font-size:16px;width:100%}
-#rinA select{grid-column:1/-1}
+.rin .full{grid-column:1/-1}
 .rrow{display:flex;gap:8px;align-items:end;margin-top:8px}
 .rrow>div{flex:1}
-@media (orientation:landscape) and (max-height:520px){.now{display:none}.player{padding:6px 12px calc(env(safe-area-inset-bottom) + 6px)}.big{width:46px;height:46px}.player .ib{min-height:40px}.opts{max-height:40vh}.top{padding-top:4px;padding-bottom:4px}}
+@media (orientation:landscape) and (max-height:520px){.player{left:auto;right:auto;inset-inline-start:50%;transform:translate(-50%,160%);width:min(520px,90vw);padding:4px 8px}.player.on{transform:translate(-50%,0)}body.imm .player{transform:translate(-50%,160%)!important}.big{width:44px;height:44px}.player .ib{min-height:40px}.top{padding-top:4px;padding-bottom:4px}}
 .toast{position:fixed;z-index:40;top:calc(env(safe-area-inset-top) + 70px);left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;max-width:90vw;text-align:center}
 </style>
 <div class="top on" id="top">
@@ -94,7 +101,6 @@ body.imm .top,body.imm .player,body.imm .back{display:none!important}
 </div>
 
 <div class="player" id="player">
-  <div class="now"><span>الآن: <b id="nowTxt">—</b></span><span id="recTxt"></span></div>
   <div class="prow">
     <button class="ib" id="pClose" aria-label="إغلاق المشغل">إغلاق</button>
     <button class="ib" id="pPrev" aria-label="الآية السابقة"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 6v12l9-6zM16 6h3v12h-3z" fill="currentColor"/></svg></button>
@@ -102,21 +108,25 @@ body.imm .top,body.imm .player,body.imm .back{display:none!important}
     <button class="ib" id="pNext" aria-label="الآية التالية"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M19 6v12l-9-6zM5 6h3v12H5z" fill="currentColor"/></svg></button>
     <button class="ib" id="pMore" aria-label="خيارات التشغيل"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="8" cy="17" r="2" fill="currentColor"/></svg></button>
   </div>
-  <div class="opts" id="opts" hidden>
-    <div><label for="oRec">القارئ</label><select id="oRec"></select></div>
-    <div><label for="oLim">حدّ التشغيل</label><select id="oLim"><option value="page">نهاية الصفحة</option><option value="surah">نهاية السورة</option><option value="juz">نهاية الجزء</option><option value="none">متواصل</option></select></div>
-    <div id="repBox"><label for="oRep">تكرار كل آية</label><select id="oRep"><option>1</option><option>2</option><option>3</option><option>5</option><option>7</option><option>10</option></select></div>
-    <div><label for="oRate">السرعة</label><select id="oRate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></div>
-    <div class="rng">
-      <label>نطاق مخصص</label>
-      <div class="seg" id="rSeg"><button class="on" data-rt="a">آيات</button><button data-rt="p">صفحات</button><button data-rt="j">أجزاء</button></div>
-      <div class="rin" id="rinA"><select id="rS" aria-label="السورة"></select><input id="rA1" type="number" min="1" inputmode="numeric" placeholder="من آية" aria-label="من آية"><input id="rA2" type="number" min="1" inputmode="numeric" placeholder="إلى آية" aria-label="إلى آية"></div>
-      <div class="rin" id="rinP" hidden><input id="rP1" type="number" min="1" max="604" inputmode="numeric" placeholder="من صفحة" aria-label="من صفحة"><input id="rP2" type="number" min="1" max="604" inputmode="numeric" placeholder="إلى صفحة" aria-label="إلى صفحة"></div>
-      <div class="rin" id="rinJ" hidden><select id="rJ1" aria-label="من جزء"></select><select id="rJ2" aria-label="إلى جزء"></select></div>
-      <div class="rrow"><div><label for="rRep">تكرار النطاق</label><select id="rRep"><option value="1">مرة واحدة</option><option value="2">مرتان</option><option value="3">3 مرات</option><option value="5">5 مرات</option><option value="10">10 مرات</option></select></div><button class="ib pri" id="rGo">تشغيل النطاق</button></div>
-    </div>
+</div>
+<div class="scrim" id="optScrim"></div>
+<div class="osheet" id="opts" role="dialog" aria-label="إعدادات التشغيل">
+  <div class="grab"></div>
+  <div class="ohead"><div><b>إعدادات التشغيل</b><div class="now"><span>الآن: <b id="nowTxt">—</b></span> · <span id="recTxt"></span></div></div><button class="ib" id="oClose">تم</button></div>
+  <div class="seg otabs" id="oTabs"><button class="on" data-ot="play">التشغيل</button><button data-ot="range">نطاق مخصص</button></div>
+  <div class="opane" id="paneplay">
+    <div class="ogrid"><div><label for="oRec">القارئ</label><select id="oRec"></select></div><div><label for="oLim">حدّ التشغيل</label><select id="oLim"><option value="page">نهاية الصفحة</option><option value="surah">نهاية السورة</option><option value="juz">نهاية الجزء</option><option value="none">متواصل</option></select></div><div id="repBox"><label for="oRep">تكرار كل آية</label><select id="oRep"><option>1</option><option>2</option><option>3</option><option>5</option><option>7</option><option>10</option></select></div><div><label for="oRate">السرعة</label><select id="oRate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></div></div>
     <label class="tog"><input type="checkbox" id="oFollow" checked> متابعة التلاوة بين الصفحات</label>
-    <div class="mut" id="recNote" style="font-size:12px;color:var(--mut);align-self:center"></div>
+    <div id="recNote" class="note"></div>
+  </div>
+  <div class="opane" id="panerange" hidden>
+    <p class="note">اختر بداية ونهاية التشغيل، ويتوقف القارئ عند آخر آية في النطاق.</p>
+    <div class="seg" id="rSeg"><button class="on" data-rt="a">آيات</button><button data-rt="p">صفحات</button><button data-rt="j">أجزاء</button></div>
+      <div class="rin" id="rinA"><div class="full"><label for="rS">السورة</label><select id="rS"></select></div><div><label for="rA1">من آية</label><input id="rA1" type="number" min="1" inputmode="numeric" placeholder="من آية" aria-label="من آية"></div><div><label for="rA2">إلى آية</label><input id="rA2" type="number" min="1" inputmode="numeric" placeholder="إلى آية" aria-label="إلى آية"></div></div>
+      <div class="rin" id="rinP" hidden><div><label for="rP1">من صفحة</label><input id="rP1" type="number" min="1" max="604" inputmode="numeric" placeholder="من صفحة" aria-label="من صفحة"></div><div><label for="rP2">إلى صفحة</label><input id="rP2" type="number" min="1" max="604" inputmode="numeric" placeholder="إلى صفحة" aria-label="إلى صفحة"></div></div>
+      <div class="rin" id="rinJ" hidden><div><label for="rJ1">من جزء</label><select id="rJ1" aria-label="من جزء"></select></div><div><label for="rJ2">إلى جزء</label><select id="rJ2" aria-label="إلى جزء"></select></div></div>
+      <div class="rrow"><div><label for="rRep">تكرار النطاق</label><select id="rRep"><option value="1">مرة واحدة</option><option value="2">مرتان</option><option value="3">3 مرات</option><option value="5">5 مرات</option><option value="10">10 مرات</option></select></div><button class="ib pri" id="rGo">تشغيل النطاق</button></div>
+    
   </div>
 </div>
 <button class="back" id="backBtn"></button>
@@ -202,14 +212,16 @@ async function render(n){
    return`<span class="${cls}"${vk?` data-v="${vk}"`:""} style="font-family:'${w.font}'">${w.char}</span>`}).join("");
   return{h:sp,c:isHd||n<=2,hd:l.words[0]&&l.words[0].type==="surah_header"}});
  meas.innerHTML=lines.map(x=>`<div style="display:inline-block">${x.h}</div>`).join("<br>");
- const all=lines.every(x=>x.c);let mx=1;[...meas.querySelectorAll("div")].forEach((c,i)=>{if(all||!lines[i].c)mx=Math.max(mx,c.getBoundingClientRect().width)});meas.innerHTML="";
+ const all=lines.every(x=>x.c),ws=[...meas.querySelectorAll("div")].map(c=>c.getBoundingClientRect().width);let mx=1;ws.forEach((w,i)=>{if(all||!lines[i].c)mx=Math.max(mx,w)});meas.innerHTML="";
+ /* a line much shorter than the full measure (end of a short surah) is centred at its natural spacing, as in the printed mushaf */
+ lines.forEach((x,i)=>{if(!x.c&&ws[i]<mx*.8){x.c=true;x.gap=true}});
  const land=innerWidth>innerHeight*1.05,cs=getComputedStyle(el);
  const W=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-4,H=el.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-34-(wl?22:0);
  let fs=100*(land?Math.min(W,760):W)/mx;if(!land)fs=Math.min(fs,H/(15*1.5));if(n<=2)fs*=.72;fs=Math.max(12,fs);
  const bw=Math.min(W,fs*mx/100+2),short=d.lines.length<15;
  const txs=`font-size:${fs.toFixed(2)}px;width:${bw.toFixed(1)}px`+(land?`;height:${(15*fs*1.85).toFixed(0)}px;flex:none`:"");
  el.classList.toggle("land",land);
- el.innerHTML=`<div class="ph" style="width:${land?bw.toFixed(1)+"px":"auto"}"><span>${ar(s)} ${D.N[s-1]} (${ar(D.AY[s-1])})</span><span class="pn">${ar(n)}</span><span>الجزء ${ar(j)}</span></div>${wl?`<div class="ward">${wl}</div>`:""}<div class="tx${short?" short":""}" style="${txs}">${lines.map(x=>`<div class="l${x.c?" c":""}${x.hd?" sh":""}">${x.h}</div>`).join("")}</div>`;
+ el.innerHTML=`<div class="ph" style="width:${land?bw.toFixed(1)+"px":"auto"}"><span>${ar(s)} ${D.N[s-1]} (${ar(D.AY[s-1])})</span><span class="pn">${ar(n)}</span><span>الجزء ${ar(j)}</span></div>${wl?`<div class="ward">${wl}</div>`:""}<div class="tx${short?" short":""}" style="${txs}">${lines.map(x=>`<div class="l${x.c?" c":""}${x.gap?" g":""}${x.hd?" sh":""}">${x.h}</div>`).join("")}</div>`;
  paintHL(el);if(st.active&&el.querySelector(".hl"))keepVisible();
 }
 function unrender(n){const el=book.children[n-1];if(el&&el.dataset.r==="1"){el.dataset.r="";el.innerHTML=""}}
@@ -226,10 +238,9 @@ const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.int
 [...book.children].forEach(c=>io.observe(c));
 book.addEventListener("touchstart",()=>lastTouch=Date.now(),{passive:true});
 book.addEventListener("wheel",()=>lastTouch=Date.now(),{passive:true});
-function layout(){const r=document.documentElement.style;r.setProperty("--bt",$("top").offsetHeight+"px");r.setProperty("--bb",($("player").classList.contains("on")?$("player").offsetHeight:0)+"px")}
+function layout(){}
 let rrT=null,lastBW=0,lastBH=0;
 new ResizeObserver(()=>{const w=book.clientWidth,h=book.clientHeight;if(w===lastBW&&h===lastBH)return;const first=!lastBW;lastBW=w;lastBH=h;if(first)return;clearTimeout(rrT);rrT=setTimeout(()=>{book.querySelectorAll('.pg[data-r="1"]').forEach(e=>{e.dataset.r="";render(+e.dataset.p)});goPage(st.page)},140)}).observe(book);
-const lro=new ResizeObserver(layout);lro.observe($("top"));lro.observe($("player"));
 window.addEventListener("resize",layout);
 document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowLeft")goPage(st.page+1,true);if(e.key==="ArrowRight")goPage(st.page-1,true);if(e.key===" "){e.preventDefault();toggle()}});
 
@@ -320,7 +331,8 @@ if("mediaSession"in navigator){try{const m=navigator.mediaSession;m.setActionHan
 /* ---------- UI ---------- */
 let chrome=false;
 function showChrome(v){}
-function showPlayer(v){$("player").classList.toggle("on",v);$("bListen").hidden=v;layout();if(!v)$("opts").hidden=true}
+function showPlayer(v){$("player").classList.toggle("on",v);$("bListen").hidden=v;if(!v)openOpts(false)}
+function openOpts(v){$("opts").classList.toggle("on",v);$("optScrim").classList.toggle("on",v);if(v)fillRange()}
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2600)}
 function verseTap(w){st.sel=w.dataset.v;paintHL();
   const[s,a]=st.sel.split(":");$("actTitle").textContent="سورة "+D.N[s-1]+" — الآية "+ar(a);$("actSheet").classList.add("on");}
@@ -337,7 +349,9 @@ $("bListen").addEventListener("click",()=>{showPlayer(true);toggle()});
 $("pPlay").addEventListener("click",toggle);
 $("pNext").addEventListener("click",()=>step(1));$("pPrev").addEventListener("click",()=>step(-1));
 $("pClose").addEventListener("click",()=>{stop();st.cur=null;setActive(null);showPlayer(false)});
-$("pMore").addEventListener("click",()=>{$("opts").hidden=!$("opts").hidden;if(!$("opts").hidden)fillRange();layout()});
+$("pMore").addEventListener("click",()=>openOpts(!$("opts").classList.contains("on")));
+$("oClose").addEventListener("click",()=>openOpts(false));$("optScrim").addEventListener("click",()=>openOpts(false));
+$("oTabs").addEventListener("click",e=>{const b=e.target.closest("[data-ot]");if(!b)return;$("oTabs").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));$("paneplay").hidden=b.dataset.ot!=="play";$("panerange").hidden=b.dataset.ot!=="range"});
 $("oRec").innerHTML=RC.map(r=>`<option value="${r.id}">${r.n}</option>`).join("");
 $("oRec").value=st.rec;$("oLim").value=st.lim;$("oRep").value=String(st.rep);$("oRate").value=String(st.rate);
 function recUI(){const s=rec().k==="surah";$("repBox").style.display=s?"none":"";$("recNote").textContent=s?"تسجيل كامل للسورة: التمييز تقريبي حسب طول الآيات":"تمييز دقيق آية بآية"}
@@ -373,7 +387,7 @@ $("rGo").addEventListener("click",async()=>{let a,b,label;const cl=(v,lo,hi)=>Ma
   const d1=await getPage(p1),d2=await getPage(p2);if(!d1||!d2){toast("تعذّر تحميل الصفحات");return}a=firstV(d1);b=lastV(d2)}
  if(!a||!b){toast("نطاق غير صالح");return}
  st.range={a:a[0]*1000+a[1],b:b[0]*1000+b[1],start:a,label};st.rangeLeft=+$("rRep").value;st.endPg=null;st.only=false;$("oFollow").checked=true;
- $("opts").hidden=true;layout();playFrom(a[0],a[1])});
+ openOpts(false);playFrom(a[0],a[1])});
 /* ---------- embed ---------- */
 const EMB=new URLSearchParams(location.search).has("embed");
 $("bBack").addEventListener("click",()=>{if(EMB&&parent.closeMushaf)parent.closeMushaf();else location.href="../"});
