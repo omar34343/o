@@ -284,7 +284,10 @@ function work(t,n){
 }
 function revert(t){
  if(t.defId){S.def=S.def.filter(x=>x.id!==t.defId);delete t.defId;t.done=false;t.deferred=false;t.tmr=false;return true}
- const h=t.h&&t.h.pop();if(!h)return false;const L=S.log[h.d]||(S.log[h.d]={m:0,r:0,t:0});
+ if(t.deferred&&!t.tmr){const rest=t.p?t.p.slice(t.dn):[];const ix=S.def.findIndex(x=>x.k===t.k&&!x.dn&&JSON.stringify(x.p)===JSON.stringify(rest));if(ix>=0)S.def.splice(ix,1);t.done=false;t.deferred=false;return true}
+ let h=t.h&&t.h.pop();
+ if(!h&&t.dn>0){/* recorded before history existed: undo the whole recorded amount */h={n:t.dn,d:(S.plan&&S.plan.tasks.includes(t))?S.plan.date:(t.doneDate||today()),f:t.k==="m"?(S.dir==="back"?Math.min(604,S.front+t.dn):Math.max(1,S.front-t.dn)):null,pg:t.p&&t.k!=="m"?t.p.slice(0,t.dn):null}}
+ if(!h)return false;const L=S.log[h.d]||(S.log[h.d]={m:0,r:0,t:0});
  if(t.k==="t")L.t=Math.max(0,L.t-h.n);
  else if(t.k==="m"){S.front=h.f;S.pos={s:surahAt(S.front),a:null};L.m=Math.max(0,L.m-h.n)}
  else{h.pg.forEach(p=>S.pr[p]=Math.max(0,(S.pr[p]||0)-1));L.r=Math.max(0,L.r-h.n)}
@@ -310,7 +313,7 @@ function taskCard(t,isDef){
  const rng=t.k==="t"?"سمّع "+ar(t.n)+" أوجه من حفظك الجديد والقريب":rangeTxt(t.p);
  const side=isDef?`<span class="tag ${t.pri}">${PRI[t.pri]}</span>`:`<span class="mut">${ar(t.dn)} / ${ar(tot)} أوجه</span>`;
  const head=`<div class="task-h"><b>${KN[t.k]}${isDef?' <span class="mut" style="font-size:14px">من '+esc(t.date)+'</span>':''}</b>${side}</div>`;
- const canRev=t.defId||(t.h&&t.h.length);
+ const canRev=t.defId||t.tmr||t.deferred||(t.h&&t.h.length)||t.dn>0;
  const rev=canRev?`<button class="ghost" data-act="rev" data-id="${id}">تراجع</button>`:"";
  if(t.done)return`<div class="card done">${head}<div class="rng">${rng}</div><div class="row"><span class="mut">${t.tmr?"أُجِّل إلى الغد":t.deferred?"أُجِّل الباقي إلى المؤجلات":"تمّ بحمد الله"}</span>${rev}</div></div>`;
  const rest=t.p?t.p.slice(t.dn):null;
