@@ -61,6 +61,7 @@ nav a.on{color:var(--ink);border-color:var(--gold)}
 <nav><div class="wrap" id="tabs">
   <a href="#today" data-v="today">اليوم</a>
   <a href="#mushaf" data-v="mushaf">المصحف</a>
+  <a href="#log" data-v="log">السجل</a>
   <a href="#stats" data-v="stats">الإحصاءات</a>
   <a href="#juz" data-v="juz">الأجزاء</a>
   <a href="#settings" data-v="settings">الإعدادات</a>
@@ -138,6 +139,34 @@ a.play{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;bor
 .jc label{display:flex;gap:6px;align-items:center;font-size:14px;min-height:40px}
 .jc input[type=checkbox]{width:20px;min-height:20px}
 </style>
+<style>
+.pos3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pos3 div{border:1px solid var(--line);border-radius:12px;padding:10px}
+.pos3 b{display:block;font-size:17px;margin:2px 0}
+.pos3 small{color:var(--mut);font-size:13px}
+@media(max-width:600px){.pos3{grid-template-columns:minmax(0,1fr)}}
+.jday{margin-top:16px}
+.jday h4{margin:0 0 6px;font-size:15px;color:var(--mut);font-weight:500}
+.je{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.je .t{font-weight:600}.je .d{font-size:14px;color:var(--mut)}
+.je .a{display:flex;gap:6px;flex:none}
+.je .a button{min-height:40px;padding:0 10px;font-size:14px}
+.xtag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--gold);color:#fff;margin-inline-start:6px;vertical-align:2px}
+#dlg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center}
+#dlg.on{display:flex}
+#dlg .box{background:var(--bg);width:100%;max-width:640px;max-height:90vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 16px 22px}
+#dlg h3{margin:0 0 12px}
+#dlg .impact{background:var(--g2);border-radius:10px;padding:10px;font-size:14px;margin-top:10px}
+.pchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pchips button{min-height:36px;padding:0 12px;font-size:14px}
+</style>
+<section id="v-log">
+  <h2>سجل المراجعة</h2>
+  <div class="pos3" id="posBox"></div>
+  <div class="row" style="margin-top:10px"><button class="pri" data-act="dlgPos">أين وصلت في المراجعة الكبرى؟</button><button data-act="dlgExtra" data-k="k">إضافة زيادة</button><button data-act="dlgRetro">تسجيل يوم سابق</button></div>
+  <p class="mut" style="font-size:14px">كل ما تسجّله يظهر هنا بتاريخه. تستطيع تعديل أي سجل أو حذفه، فتُصحَّح الإحصاءات وعدّادات الأجزاء والمواضع معه.</p>
+  <div id="jlist"></div>
+</section>
+
 <section id="v-juz">
   <h2>الأجزاء ومرات المراجعة</h2>
   <div class="banner" id="pauseBox"></div>
@@ -168,7 +197,9 @@ textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid var(--li
     <div class="full"><label>نوع المراجعة</label><div class="chk"><label><input type="checkbox" id="fTs"> مراجعة صغرى (القريب المحفوظ)</label><label><input type="checkbox" id="fTk"> مراجعة كبرى (دورة على كل المحفوظ)</label></div></div>
     <div><label for="fM">أوجه الحفظ الجديد يومياً</label><input id="fM" type="number" min="0" step="0.5" inputmode="decimal"></div>
     <div><label for="fT">أوجه التسميع (الاستماع) يومياً</label><input id="fT" type="number" min="0" inputmode="numeric"><div class="hint">عدد الأوجه المطلوب أن يُسمَّع لك</div></div>
-    <div><label for="fS">أوجه المراجعة الصغرى يومياً</label><input id="fS" type="number" min="0" inputmode="numeric"><div class="hint">آخر ما حفظته ملاصقاً لموضع الحفظ</div></div>
+    <div><label for="fSm">طريقة المراجعة الصغرى</label><select id="fSm"><option value="days">ما حفظته في آخر أيام حفظ</option><option value="pages">عدد ثابت من الأوجه</option></select></div>
+    <div id="fSdBox"><label for="fSd">عدد أيام الحفظ الأخيرة</label><input id="fSd" type="number" min="1" max="30" inputmode="numeric"><div class="hint">مثلاً 4: تُراجَع كل الأوجه التي حفظتها في آخر 4 أيام حفظت فيها، وتتحدّث وحدها كل يوم</div></div>
+    <div id="fSBox"><label for="fS">أوجه المراجعة الصغرى يومياً</label><input id="fS" type="number" min="0" inputmode="numeric"><div class="hint">آخر ما حفظته ملاصقاً لموضع الحفظ</div></div>
     <div><label for="fK">أوجه المراجعة الكبرى يومياً</label><input id="fK" type="number" min="0" inputmode="numeric"></div>
     <div class="full"><label for="fKd">اتجاه المراجعة الكبرى</label><select id="fKd"><option value="edge">من الناس إلى موضع الحفظ</option><option value="front">من موضع الحفظ إلى الناس</option></select></div>
     <div><label for="fPe">التوقف عن الحفظ للمراجعة بعد كل (جزء)</label><input id="fPe" type="number" min="0" max="30" inputmode="numeric"><div class="hint">مثلاً 15 — اكتب 0 لإلغاء التنبيه</div></div>
@@ -194,11 +225,12 @@ textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid var(--li
 </section>
 
 </main>
+<div id="dlg" role="dialog" aria-modal="true"><div class="box"><h3 id="dlgT"></h3><div id="dlgB"></div><div class="impact" id="dlgI"></div><div class="row" style="margin-top:14px"><button class="pri" id="dlgOk">حفظ</button><button id="dlgNo">إلغاء</button></div></div></div>
 
 <style>
 #ubar{position:fixed;z-index:70;bottom:16px;left:50%;transform:translateX(-50%);display:none;gap:12px;align-items:center;background:#1d2b28;color:#fff;border-radius:14px;padding:6px 8px 6px 16px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:94vw}
 #ubar.on{display:flex}
-#ubar button{background:#d9b05a;color:#14201d;border:0;font-weight:700}
+#ubar button{background:#d9b05a;color:#14201d;border:0;font-weight:700;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none}
 #mzw{position:fixed;inset:0;z-index:90;background:#fdf8f2}
 #mzw[hidden]{display:none}
 #mzw iframe{width:100%;height:100%;border:0;display:block}
@@ -228,7 +260,7 @@ const firstSurahAt=p=>{for(let i=0;i<114;i++)if(SP[i]>=p||(i<113?SP[i+1]>p:true)
 const pageOf=(s,a)=>{const st=SP[s],nx=s<113?SP[s+1]:604,sp=nx-st;if(sp<=0)return st;return Math.min(nx,st+Math.floor((Math.max(1,Math.min(a,AY[s]))-1)/AY[s]*sp))};
 const surahsIn=(a,b)=>{const r=[];for(let i=0;i<114;i++){const st=SP[i],en=i<113?Math.max(SP[i+1]-1,st):604;const en2=i<113&&SP[i+1]===st?st:(i<113?Math.max(st,SP[i+1]-(SP[i+1]>st?0:0)):604);if(st<=b&&en2>=a)r.push(i)}return r};
 
-function fresh(){return{v:1,name:"",dir:"back",front:582,pos:{s:77,a:1},daily:{m:1,s:10,k:20,t:2},types:{s:true,k:true},kdir:"edge",mp:null,kCycles:0,pauseEvery:15,pause:{on:false,juz:[],idx:0,rounds:0},mile:0,pr:Array(605).fill(0),log:{},plan:null,def:[],rec:"deban",ts:0}}
+function fresh(){return{v:1,name:"",dir:"back",front:582,pos:{s:77,a:1},daily:{m:1,s:10,k:20,t:2},types:{s:true,k:true},kdir:"edge",mp:null,kCycles:0,pauseEvery:15,pause:{on:false,juz:[],idx:0,rounds:0},mile:0,pr:Array(605).fill(0),log:{},plan:null,def:[],rec:"deban",jr:[],minor:{mode:"days",days:4},ts:0}}
 let S=fresh();
 try{const raw=localStorage.getItem("hifz-v1");if(raw)S=Object.assign(fresh(),JSON.parse(raw))}catch(e){}
 
@@ -247,7 +279,10 @@ const juzPart=j=>{const[a,b]=juzRange(j);for(let p=a;p<=b;p++)if(isMem(p))return
 const memJuz=()=>{let c=0;for(let j=1;j<=30;j++)if(juzFull(j))c++;return c};
 const juzCount=j=>{const[a,b]=juzRange(j);let m=Infinity;for(let p=a;p<=b;p++)m=Math.min(m,S.pr[p]||0);return m};
 const asc=()=>(S.dir==="back")===(S.kdir==="front");
-function minorPages(){const n=S.types.s?Math.round(S.daily.s):0,r=[];for(let i=0;i<n;i++){const p=S.dir==="back"?S.front+i:S.front-i;if(p>=1&&p<=604)r.push(p)}return r}
+function minorPages(){if(!S.types.s)return[];const md=S.minor||{mode:"days",days:4};
+ if(md.mode==="days"){const td=today(),ms=(S.jr||[]).filter(e=>e.kind==="m"&&e.pg&&e.d<td);const ds=[...new Set(ms.map(e=>e.d))].sort().reverse().slice(0,md.days);
+  if(ds.length){const set=new Set();ms.filter(e=>ds.includes(e.d)).forEach(e=>e.pg.forEach(p=>{if(isMem(p))set.add(p)}));if(set.size)return[...set].sort((a,b)=>a-b)}}
+ const n=Math.round(S.daily.s),r=[];for(let i=0;i<n;i++){const p=S.dir==="back"?S.front+i:S.front-i;if(p>=1&&p<=604)r.push(p)}return r}
 function majorOrder(){const[a,b]=memRange(),ex=new Set(minorPages()),r=[];for(let p=a;p<=b;p++)if(!ex.has(p))r.push(p);return asc()?r:r.reverse()}
 function pauseOrder(){const r=[];[...S.pause.juz].sort((x,y)=>x-y).forEach(j=>{const[a,b]=juzRange(j);for(let p=a;p<=b;p++)r.push(p)});return asc()?r:r.reverse()}
 function lg(){const d=today();return S.log[d]||(S.log[d]={m:0,r:0,t:0})}
@@ -273,25 +308,51 @@ function rollover(){
   genPlan();save();
  }else if(!S.plan&&S.name){genPlan();save()}
 }
-function work(t,n){
- const L=lg();t.h=t.h||[];
- if(t.k==="t"){n=Math.min(n,t.n-t.dn);if(n<=0)return;t.h.push({n,d:today()});t.dn+=n;L.t+=n;if(t.dn>=t.n)t.done=true;return}
- n=Math.min(n,t.p.length-t.dn);if(n<=0)return;
- t.h.push({n,d:today(),f:S.front,pg:t.k==="m"?null:t.p.slice(t.dn,t.dn+n)});
- if(t.k==="m"){S.front=S.dir==="back"?Math.max(1,S.front-n):Math.min(604,S.front+n);S.pos={s:surahAt(S.front),a:null};L.m+=n}
- else{t.p.slice(t.dn,t.dn+n).forEach(p=>S.pr[p]=(S.pr[p]||0)+1);L.r+=n}
- t.dn+=n;if(t.dn>=t.p.length)t.done=true;
-}
+function work(t,n){t.h=t.h||[];
+ const tot=t.k==="t"?t.n:t.p.length;n=Math.min(n,tot-t.dn);if(n<=0)return;let e;
+ if(t.k==="t")e={kind:"t",d:today(),n,tid:t.id};
+ else{const pg=t.p.slice(t.dn,t.dn+n);
+  if(t.k==="m"){const nf=S.dir==="back"?Math.max(1,S.front-n):Math.min(604,S.front+n);e={kind:"m",d:today(),n,pg,front:[S.front,nf],tid:t.id}}
+  else e={kind:t.k==="p"?"k":t.k,d:today(),n,pg,tid:t.id}}
+ addE(e);t.h.push({n,j:e.id});t.dn+=n;if(t.dn>=tot)t.done=true}
 function revert(t){
  if(t.defId){S.def=S.def.filter(x=>x.id!==t.defId);delete t.defId;t.done=false;t.deferred=false;t.tmr=false;return true}
  if(t.deferred&&!t.tmr){const rest=t.p?t.p.slice(t.dn):[];const ix=S.def.findIndex(x=>x.k===t.k&&!x.dn&&JSON.stringify(x.p)===JSON.stringify(rest));if(ix>=0)S.def.splice(ix,1);t.done=false;t.deferred=false;return true}
  let h=t.h&&t.h.pop();
+ if(h&&h.j){const i=(S.jr||[]).findIndex(x=>x.id===h.j);if(i>=0){undoE(S.jr[i]);S.jr.splice(i,1)}t.dn=Math.max(0,t.dn-h.n);t.done=false;delete t.doneDate;return true}
  if(!h&&t.dn>0){/* recorded before history existed: undo the whole recorded amount */h={n:t.dn,d:(S.plan&&S.plan.tasks.includes(t))?S.plan.date:(t.doneDate||today()),f:t.k==="m"?(S.dir==="back"?Math.min(604,S.front+t.dn):Math.max(1,S.front-t.dn)):null,pg:t.p&&t.k!=="m"?t.p.slice(0,t.dn):null}}
  if(!h)return false;const L=S.log[h.d]||(S.log[h.d]={m:0,r:0,t:0});
  if(t.k==="t")L.t=Math.max(0,L.t-h.n);
  else if(t.k==="m"){S.front=h.f;S.pos={s:surahAt(S.front),a:null};L.m=Math.max(0,L.m-h.n)}
  else{h.pg.forEach(p=>S.pr[p]=Math.max(0,(S.pr[p]||0)-1));L.r=Math.max(0,L.r-h.n)}
  t.dn=Math.max(0,t.dn-h.n);t.done=false;delete t.doneDate;return true}
+/* ---------- review log: every change is an entry that can be edited or removed ---------- */
+const JK={m:"حفظ جديد",s:"مراجعة صغرى",k:"مراجعة كبرى",t:"تسميع",pos:"تحديث موضع المراجعة الكبرى"};
+const RS={real:"تقدّم فعلي",listen:"تحصيل سمعي",other:"سبب آخر"};
+const fld=k=>k==="m"?"m":k==="t"?"t":"r";
+function applyE(e){if(e.n>0){const L=S.log[e.d]||(S.log[e.d]={m:0,r:0,t:0});L[fld(e.kind)]+=e.n}
+ if(e.kind!=="m"&&e.pg)e.pg.forEach(p=>S.pr[p]=(S.pr[p]||0)+1);
+ if(e.front){S.front=e.front[1];S.pos={s:surahAt(S.front),a:null}}
+ if(e.mp)S.mp=e.mp[1];
+ if(e.daily)S.daily[e.daily[0]]=(+S.daily[e.daily[0]]||0)+e.daily[1]}
+function undoE(e){const L=S.log[e.d];if(L&&e.n>0){const f=fld(e.kind);L[f]=Math.max(0,L[f]-e.n)}
+ if(e.kind!=="m"&&e.pg)e.pg.forEach(p=>S.pr[p]=Math.max(0,(S.pr[p]||0)-1));
+ if(e.front&&S.front===e.front[1]){S.front=e.front[0];S.pos={s:surahAt(S.front),a:null}}
+ if(e.mp)S.mp=e.mp[0];
+ if(e.daily)S.daily[e.daily[0]]=Math.max(0,(+S.daily[e.daily[0]]||0)-e.daily[1])}
+function addE(e){e.id=e.id||uid();e.at=e.at||Date.now();(S.jr=S.jr||[]).push(e);applyE(e);return e}
+function delE(id){const i=(S.jr||[]).findIndex(x=>x.id===id);if(i<0)return;const e=S.jr[i];S.jr.splice(i,1);undoE(e);
+ if(e.tid){const f=findTask(e.tid);if(f){const t=f.t,hi=(t.h||[]).findIndex(h=>h.j===id);if(hi>=0){t.dn=Math.max(0,t.dn-t.h[hi].n);t.h.splice(hi,1);t.done=false;delete t.doneDate}}}}
+/* where the major review really continues from: today's untouched major ward, else the pointer */
+function effPtr(){const t=S.plan&&S.plan.date===today()&&S.plan.tasks.find(x=>x.k==="k"&&!x.done&&!x.dn);return t?t.p[0]:S.mp}
+function majorTask(){const kn=S.types.k?Math.round(S.daily.k):0;if(kn<=0)return null;const o=majorOrder();if(!o.length)return null;
+ let i=S.mp==null?-1:o.findIndex(p=>asc()?p>=S.mp:p<=S.mp);if(i<0){i=0;if(S.mp!=null)S.kCycles++}const p=o.slice(i,i+kn);const nx=o[i+p.length];S.mp=nx==null?null:nx;return{id:uid(),k:"k",p,dn:0}}
+function refreshMajor(){if(!S.plan||S.plan.date!==today()||S.pause.on)return;const i=S.plan.tasks.findIndex(t=>t.k==="k"&&!t.done&&!t.dn);if(i<0)return;const t=majorTask();if(t)S.plan.tasks[i]=t;else S.plan.tasks.splice(i,1)}
+function refreshMinor(){if(!S.plan||S.plan.date!==today())return;const i=S.plan.tasks.findIndex(t=>t.k==="s"&&!t.done&&!t.dn);if(i<0)return;const p=minorPages();if(p.length)S.plan.tasks[i].p=p}
+function orderFrom(o,start,n){let i=o.findIndex(p=>asc()?p>=start:p<=start);if(i<0)i=0;const r=o.slice(i,i+n);if(r.length<n)r.push(...o.slice(0,Math.min(i,n-r.length)));return{pages:r,next:o[(i+r.length)%o.length]}}
+function awayFromFront(start,n){const r=[];let p=start;while(r.length<n&&p>=1&&p<=604){if(isMem(p))r.push(p);p+=S.dir==="back"?1:-1}return r}
+function pageRange(a,b){a=Math.max(1,Math.min(604,a|0));b=Math.max(1,Math.min(604,b|0));if(a>b)[a,b]=[b,a];const r=[];for(let p=a;p<=b;p++)r.push(p);return r}
+const pgLabel=p=>"ص "+ar(p)+" ("+SN[surahAt(p)]+")";
 function findTask(id){const a=S.plan?S.plan.tasks.find(x=>x.id===id):null;if(a)return{t:a,def:false};const b=S.def.find(x=>x.id===id);return b?{t:b,def:true}:null}
 
 /* ---------- render ---------- */
@@ -322,7 +383,7 @@ function taskCard(t,isDef){
  let post;
  if(isDef)post=`<div class="row"><span class="mut">الأولوية:</span><div class="chips">${Object.keys(PRI).map(k=>`<button class="${t.pri===k?"on":""}" data-act="pri" data-id="${id}" data-pri="${k}">${PRI[k]}</button>`).join("")}</div></div><div class="row"><button data-act="tmr" data-id="${id}">إلى الغد</button><button data-act="drop" data-id="${id}">حذف</button></div>`;
  else if(t.k==="m"||t.k==="t")post=`<div class="row"><button data-act="tmr" data-id="${id}">تأجيل إلى الغد</button></div>`;
- else post=`<div class="row"><span class="mut">تأجيل:</span><div class="chips"><button data-act="tmr" data-id="${id}">إلى الغد</button>${Object.keys(PRI).map(k=>`<button data-act="defer" data-id="${id}" data-pri="${k}">${PRI[k]}</button>`).join("")}</div></div>`;
+ else post=`<div class="row"><button data-act="dlgExtra" data-k="${t.k==="s"?"s":"k"}">إضافة زيادة</button></div><div class="row"><span class="mut">تأجيل:</span><div class="chips"><button data-act="tmr" data-id="${id}">إلى الغد</button>${Object.keys(PRI).map(k=>`<button data-act="defer" data-id="${id}" data-pri="${k}">${PRI[k]}</button>`).join("")}</div></div>`;
  return`<div class="card">${head}<div class="rng">${rng}</div><div class="bar"><i style="width:${pc}%"></i></div>
  <div class="row"><button class="pri" data-act="done" data-id="${id}">${t.dn?"تمّ الباقي":"تمّ"}</button>${listen}${rev}</div>
  <details class="more"><summary>خيارات أخرى</summary>
@@ -360,12 +421,26 @@ function renderJuz(){
 }
 function fillForm(){
  $("fName").value=S.name;$("fDir").value=S.dir;$("fSurah").value=String(S.pos?.s??surahAt(S.front));$("fAyah").value=S.pos?.a??"";$("fPage").value=S.front;
- $("fTs").checked=!!S.types.s;$("fTk").checked=!!S.types.k;$("fM").value=S.daily.m;$("fS").value=S.daily.s;$("fK").value=S.daily.k;$("fT").value=S.daily.t;$("fKd").value=S.kdir;$("fPe").value=S.pauseEvery;$("fRec").value=S.rec;dirLabels();
+ $("fTs").checked=!!S.types.s;$("fTk").checked=!!S.types.k;$("fM").value=S.daily.m;$("fS").value=S.daily.s;$("fSm").value=(S.minor||{}).mode||"days";$("fSd").value=(S.minor||{}).days||4;minUI();$("fK").value=S.daily.k;$("fT").value=S.daily.t;$("fKd").value=S.kdir;$("fPe").value=S.pauseEvery;$("fRec").value=S.rec;dirLabels();
 }
 function dirLabels(){const b=$("fDir").value==="back",o=$("fKd").options;o[0].text=b?"من الناس إلى موضع الحفظ":"من الفاتحة إلى موضع الحفظ";o[1].text=b?"من موضع الحفظ إلى الناس":"من موضع الحفظ إلى الفاتحة"}
-function render(){renderHeader();renderToday();renderStats();renderJuz();
+function renderLog(){
+ const ep=effPtr(),mn=minorPages(),md=S.minor||{mode:"days",days:4};
+ $("posBox").innerHTML=`<div><small>موضع الحفظ</small><b>${pgLabel(S.front)}</b><small>${ar(memPages())} وجهاً محفوظاً</small></div>
+ <div><small>المراجعة الكبرى تكمل من</small><b>${ep!=null?pgLabel(ep):"بداية دورة جديدة"}</b><small>دورات مكتملة: ${ar(S.kCycles)}</small></div>
+ <div><small>المراجعة الصغرى</small><b>${mn.length?rangeTxt(mn).split(" · ")[0]:"—"}</b><small>${md.mode==="days"?"ما حفظته في آخر "+ar(md.days)+" أيام حفظ":"آخر "+ar(S.daily.s)+" أوجه"}</small></div>`;
+ const jr=[...(S.jr||[])].sort((a,b)=>b.d.localeCompare(a.d)||b.at-a.at);
+ if(!jr.length){$("jlist").innerHTML=`<div class="empty" style="margin-top:12px">لا سجلات بعد. ما تنجزه من خطة اليوم يُسجَّل هنا تلقائياً، ويمكنك تسجيل ما فاتك بزر «تسجيل يوم سابق».</div>`;return}
+ let h="",cur="";
+ jr.forEach(e=>{if(e.d!==cur){if(cur)h+="</div>";cur=e.d;h+=`<div class="jday"><h4>${esc(new Date(e.d+"T12:00").toLocaleDateString("ar-SA-u-ca-islamic-umalqura",{weekday:"long",day:"numeric",month:"long"}))} · ${esc(e.d)}</h4>`}
+  const what=e.kind==="t"?ar(e.n)+" أوجه":e.pg&&e.pg.length?rangeTxt(e.pg)+" · "+ar(e.pg.length)+" أوجه":"";
+  const extra=e.x?`<span class="xtag">زيادة</span>`:"";
+  const why=[e.reason?RS[e.reason]:"",e.note?esc(e.note):"",e.mp?"الكبرى تكمل من "+(e.mp[1]!=null?pgLabel(e.mp[1]):"بداية الدورة"):"",e.daily?"المقدار اليومي +"+ar(e.daily[1]):""].filter(Boolean).join(" · ");
+  h+=`<div class="je"><div><div class="t">${JK[e.kind]}${extra}${e.tid?' <span class="mut" style="font-weight:400;font-size:13px">من خطة اليوم</span>':""}</div><div class="d">${what}${why?"<br>"+why:""}</div></div><div class="a">${e.kind==="pos"?"":`<button data-act="jEdit" data-id="${e.id}">تعديل</button>`}<button data-act="jDel" data-id="${e.id}">حذف</button></div></div>`});
+ $("jlist").innerHTML=h+"</div>"}
+function render(){renderHeader();renderToday();renderLog();renderStats();renderJuz();
  $("setTitle").textContent=S.name?"البيانات الأساسية":"مرحباً بك — سجِّل بياناتك لنبدأ";$("saveBtn").textContent=S.name?"حفظ":"ابدأ رحلتي"}
-function show(){let v=(location.hash||"#today").slice(1);if(!S.name)v="settings";if(v==="mushaf"){if(window.openMushaf)window.openMushaf();v="today"}if(!["today","stats","juz","settings"].includes(v))v="today";document.querySelectorAll("main section").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===v))}
+function show(){let v=(location.hash||"#today").slice(1);if(!S.name)v="settings";if(v==="mushaf"){if(window.openMushaf)window.openMushaf();v="today"}if(!["today","log","stats","juz","settings"].includes(v))v="today";document.querySelectorAll("main section").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===v))}
 
 /* ---------- events ---------- */
 $("fSurah").innerHTML=SN.map((n,i)=>`<option value="${i}">${ar(i+1)}. ${n}</option>`).join("");
@@ -379,7 +454,7 @@ $("setForm").addEventListener("submit",e=>{e.preventDefault();
  const first=!S.name,num=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:d};
  const oldFront=S.front,oldDir=S.dir;
  S.name=nm;S.dir=$("fDir").value;S.front=Math.min(604,Math.max(1,parseInt($("fPage").value)||S.front));S.pos={s:+$("fSurah").value,a:parseInt($("fAyah").value)||null};
- S.types={s:$("fTs").checked,k:$("fTk").checked};S.daily={m:num("fM",1),s:num("fS",10),k:num("fK",20),t:num("fT",0)};S.kdir=$("fKd").value;S.pauseEvery=num("fPe",15)|0;S.rec=$("fRec").value;
+ S.types={s:$("fTs").checked,k:$("fTk").checked};S.daily={m:num("fM",1),s:num("fS",10),k:num("fK",20),t:num("fT",0)};S.minor={mode:$("fSm").value,days:Math.max(1,num("fSd",4)|0)};S.kdir=$("fKd").value;S.pauseEvery=num("fPe",15)|0;S.rec=$("fRec").value;
  if(first){S.mile=S.pauseEvery>0?Math.floor(memJuz()/S.pauseEvery):0}
  if(first||oldFront!==S.front||oldDir!==S.dir)S.mp=null;
  regen(true);$("saveMsg").textContent="حُفظت البيانات وحُدِّثت خطة اليوم";save();render();if(first){location.hash="#today";show()}
@@ -405,6 +480,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  if(a==="listen"){openMushaf(+b.dataset.p,{play:true,end:+b.dataset.e,rec:S.rec});return}
  if(a==="openM"){openMushaf(+b.dataset.p);return}
  if(a==="resetNo"){$("resetBox").innerHTML="";return}
+ if(a==="dlgPos"){dlgPos();return}
+ if(a==="dlgExtra"){dlgExtra(b.dataset.k);return}
+ if(a==="dlgRetro"){dlgRetro(null);return}
+ if(a==="jEdit"){const e=(S.jr||[]).find(x=>x.id===id);if(!e)return;if(e.kind==="pos"){umsg("لتصحيح موضع المراجعة الكبرى احذف هذا السجل ثم سجّل الموضع الصحيح",false);return}dlgRetro(e);return}
+ if(a==="jDel"){const e=(S.jr||[]).find(x=>x.id===id);if(!e)return;snap("حُذف سجل "+JK[e.kind]);delE(id);if(e.mp)refreshMajor();if(e.kind==="m")refreshMinor();save();render();return}
  if(a==="done"||a==="part"){const f=findTask(id);if(!f)return;const t=f.t,tot=t.k==="t"?t.n:t.p.length;let n=tot-t.dn;if(a==="part"){n=parseInt($("n-"+id).value);if(!(n>0))return $("n-"+id).focus();n=Math.min(n,tot-t.dn)}
   snap((t.k==="t"?"سُجِّل التسميع":"سُجِّل إنجاز "+KN[t.k])+" ("+ar(n)+" أوجه)");work(t,n);if(f.def&&t.done)t.doneDate=today()}
  else if(a==="defer"){const f=findTask(id);if(!f)return;snap("أُجِّلت "+KN[f.t.k]+" بأولوية "+PRI[b.dataset.pri]);const t=f.t,rest=t.p.slice(t.dn);if(rest.length){const nid=uid();S.def.push({id:nid,k:t.k,p:rest,dn:0,pri:b.dataset.pri,date:today()});t.defId=nid}t.done=true;t.deferred=true}
@@ -424,6 +504,70 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  else return;
  save();render();
 });
+/* ---------- dialogs ---------- */
+let dlgSave=null,dlgUpd=null;
+function dlg(title,body,save,upd){$("dlgT").textContent=title;$("dlgB").innerHTML=body;dlgSave=save;dlgUpd=upd||null;$("dlg").classList.add("on");if(dlgUpd){$("dlgB").oninput=$("dlgB").onchange=()=>{$("dlgI").textContent=dlgUpd()||""};$("dlgI").textContent=dlgUpd()||""}$("dlgI").style.display=dlgUpd?"":"none";const f=$("dlgB").querySelector("input,select");if(f)setTimeout(()=>f.focus(),50)}
+function dlgClose(){$("dlg").classList.remove("on");dlgSave=null}
+$("dlgNo").addEventListener("click",dlgClose);$("dlg").addEventListener("click",e=>{if(e.target.id==="dlg")dlgClose()});
+$("dlgOk").addEventListener("click",()=>{if(!dlgSave)return;const msg=dlgSave();if(msg===false)return;dlgClose();save();render()});
+const V=id=>$(id)?$(id).value:"";
+const surOpts=sel=>SN.map((n,i)=>`<option value="${i}"${i===sel?" selected":""}>${ar(i+1)}. ${n}</option>`).join("");
+const dateIn=(id,v)=>`<div><label for="${id}">التاريخ</label><input id="${id}" type="date" value="${v||today()}" max="${today()}"></div>`;
+function pageFromInputs(sid,aid,pid){const p=parseInt(V(pid));if(p>=1&&p<=604)return p;return pageOf(+V(sid),parseInt(V(aid))||1)}
+const posFields=(pre,p)=>`<div><label for="${pre}S">السورة</label><select id="${pre}S">${surOpts(surahAt(p))}</select></div><div><label for="${pre}A">الآية</label><input id="${pre}A" type="number" min="1" inputmode="numeric" placeholder="اختياري"></div><div><label for="${pre}P">أو رقم الصفحة</label><input id="${pre}P" type="number" min="1" max="604" inputmode="numeric" value="${p}"></div>`;
+function wirePos(pre){const s=$(pre+"S"),a=$(pre+"A"),p=$(pre+"P");s.addEventListener("change",()=>{p.value=pageOf(+s.value,parseInt(a.value)||1)});a.addEventListener("input",()=>{p.value=pageOf(+s.value,parseInt(a.value)||1)})}
+
+function dlgPos(){const ep=effPtr(),o=majorOrder();if(!o.length){umsg("لا يوجد محفوظ للمراجعة الكبرى بعد",false);return}
+ const last=ep!=null?(o[(o.indexOf(ep)-1+o.length)%o.length]||ep):o[0];
+ dlg("أين وصلت في المراجعة الكبرى؟",`<div class="form">${posFields("q",last)}${dateIn("qD")}<div class="full chk"><label><input type="checkbox" id="qC" checked> سجّل الأوجه من الموضع السابق إلى هنا على أنها رُوجعت</label></div><div class="full"><label for="qN">ملاحظة</label><input id="qN" placeholder="اختياري"></div></div>`,
+ ()=>{const p=pageFromInputs("qS","qA","qP"),c=calc(p);snap("حُدِّث موضع المراجعة الكبرى");addE({kind:"pos",d:V("qD")||today(),n:$("qC").checked?c.pages.length:0,pg:$("qC").checked?c.pages:null,mp:[effPtr(),c.next],note:V("qN").trim()});refreshMajor()},
+ ()=>{const p=pageFromInputs("qS","qA","qP"),c=calc(p);return"آخر ما راجعته: "+pgLabel(p)+(c.next!=null?" — سيكمل ورد الكبرى من "+pgLabel(c.next):" — تكتمل الدورة وتبدأ دورة جديدة")+($("qC").checked?" · يُسجَّل "+ar(c.pages.length)+" وجهاً مراجعة":"")});
+ wirePos("q");
+ function calc(p){const o=majorOrder(),base=effPtr();let ci=base==null?0:o.indexOf(base);if(ci<0)ci=0;let ti=o.findIndex(x=>asc()?x>=p:x<=p);if(ti<0)ti=o.length-1;
+  const pages=ti>=ci?o.slice(ci,ti+1):o.slice(ci).concat(o.slice(0,ti+1));return{pages,next:ti+1<o.length?o[ti+1]:null}}}
+
+function dlgExtra(k){const isK=k!=="s";const mn=minorPages();const start=isK?(effPtr()??majorOrder()[0]):(S.dir==="back"?Math.max(...mn.concat([S.front]))+1:Math.min(...mn.concat([S.front]))-1);
+ dlg(isK?"زيادة على المراجعة الكبرى":"زيادة على المراجعة الصغرى",`<div class="form"><div><label for="xN">عدد الأوجه الزائدة</label><input id="xN" type="number" min="1" inputmode="numeric" value="20"><div class="pchips">${[5,10,20,25].map(n=>`<button type="button" data-n="${n}">${ar(n)}</button>`).join("")}</div></div>
+ <div><label for="xP">تبدأ من صفحة</label><input id="xP" type="number" min="1" max="604" inputmode="numeric" value="${start||""}"></div>
+ <div><label for="xR">السبب</label><select id="xR">${Object.keys(RS).map(r=>`<option value="${r}">${RS[r]}</option>`).join("")}</select></div>${dateIn("xD")}
+ <div class="full"><label for="xNote">ملاحظة</label><input id="xNote" placeholder="مثلاً: سمّعتها على الشيخ"></div>
+ <div class="full chk"><label><input type="checkbox" id="xPerm"> اجعلها زيادة دائمة على المقدار اليومي</label></div></div>`,
+ ()=>{const c=calc();if(!c.pages.length){$("dlgI").textContent="لا أوجه محفوظة في هذا الموضع";return false}snap("أُضيفت زيادة "+ar(c.pages.length)+" أوجه على "+(isK?"الكبرى":"الصغرى"));
+  const e={kind:isK?"k":"s",x:1,d:V("xD")||today(),n:c.pages.length,pg:c.pages,reason:V("xR"),note:V("xNote").trim()};
+  if(isK&&+V("xP")===effPtr())e.mp=[effPtr(),c.next];if($("xPerm").checked)e.daily=[isK?"k":"s",c.n];
+  addE(e);if(e.mp)refreshMajor()},
+ ()=>{const c=calc();if(!c.pages.length)return"لا أوجه محفوظة من هذه الصفحة";let t="تُسجَّل "+ar(c.pages.length)+" أوجه: "+rangeTxt(c.pages).split(" · ")[0]+" ("+RS[V("xR")]+").";
+  if(isK&&+V("xP")===effPtr())t+=" ويتقدّم ورد الكبرى ليكمل من "+(c.next!=null?pgLabel(c.next):"بداية دورة جديدة")+".";
+  if($("xPerm").checked)t+=" ويصبح مقدارك اليومي "+ar((+S.daily[isK?"k":"s"]||0)+c.n)+" وجهاً.";return t});
+ $("dlgB").querySelectorAll("[data-n]").forEach(b=>b.addEventListener("click",()=>{$("xN").value=b.dataset.n;$("dlgI").textContent=dlgUpd()}));
+ function calc(){const n=Math.max(0,parseInt(V("xN"))||0),p=parseInt(V("xP"))||start;if(!n)return{pages:[],n:0};if(isK){const r=orderFrom(majorOrder(),p,n);return{pages:r.pages,next:r.next,n}}return{pages:awayFromFront(p,n),n}}}
+
+function dlgRetro(e){const ed=!!e;const k=e?e.kind:"k";const pg=e&&e.pg&&e.pg.length?e.pg:null;const linked=e&&e.tid;
+ const body=`<div class="form">${linked?"":`<div class="full"><label for="rK">النوع</label><select id="rK">${["m","s","k","t"].map(x=>`<option value="${x}"${x===k?" selected":""}>${JK[x]}</option>`).join("")}</select></div>`}
+ ${dateIn("rD",e&&e.d)}
+ ${linked?"":`<div id="rPg"><label for="rA">من صفحة</label><input id="rA" type="number" min="1" max="604" inputmode="numeric" value="${pg?Math.min(...pg):(k==="m"?(S.dir==="back"?S.front-1:S.front+1):effPtr()||"")}"></div>
+ <div id="rPg2"><label for="rB">إلى صفحة</label><input id="rB" type="number" min="1" max="604" inputmode="numeric" value="${pg?Math.max(...pg):""}"></div>
+ <div id="rCnt" hidden><label for="rC">عدد الأوجه</label><input id="rC" type="number" min="1" inputmode="numeric" value="${e&&e.kind==="t"?e.n:2}"></div>
+ <div class="full chk" id="rMvBox"><label><input type="checkbox" id="rMv" ${e&&e.mp?"checked":""}> انقل موضع المراجعة الكبرى إلى ما بعد هذا النطاق</label></div>`}
+ <div class="full"><label for="rN">ملاحظة</label><input id="rN" value="${e&&e.note?esc(e.note):""}" placeholder="اختياري"></div></div>`;
+ dlg(ed?"تعديل السجل":"تسجيل يوم سابق",body,()=>{
+  const d=V("rD")||today();if(d>today()){$("dlgI").textContent="لا يمكن التسجيل لتاريخ قادم";return false}
+  if(linked){snap("عُدِّل سجل "+JK[e.kind]);undoE(e);e.d=d;e.note=V("rN").trim();applyE(e);return}
+  const kind=V("rK");let n,pages=null,front=null,mp=null;
+  if(kind==="t"){n=Math.max(1,parseInt(V("rC"))||1)}else{const a=parseInt(V("rA")),b=parseInt(V("rB"))||a;if(!(a>=1)){$("dlgI").textContent="اكتب رقم الصفحة";return false}pages=pageRange(a,b);n=pages.length}
+  snap(ed?"عُدِّل سجل "+JK[kind]:"سُجِّل "+JK[kind]+" ليوم "+d);
+  if(ed)delE(e.id);
+  if(kind==="m"){const a=Math.min(...pages),b=Math.max(...pages);let nf=S.front;if(S.dir==="back"){if(a<S.front&&b>=S.front-1)nf=a}else{if(b>S.front&&a<=S.front+1)nf=b}if(nf!==S.front)front=[S.front,nf]}
+  if(kind==="k"&&$("rMv")&&$("rMv").checked){const o=majorOrder(),last=asc()?Math.max(...pages):Math.min(...pages);const r=orderFrom(o,last,1);mp=[effPtr(),r.next]}
+  const ne={kind,d,n,pg:pages,note:V("rN").trim()};if(front)ne.front=front;if(mp)ne.mp=mp;if(ed&&e.x){ne.x=1;ne.reason=e.reason}addE(ne);if(mp)refreshMajor();if(kind==="m")refreshMinor()},
+ ()=>{if(linked)return"هذا السجل من خطة اليوم: يمكنك تغيير تاريخه أو ملاحظته، ولتغيير الكمية استخدم «تراجع» في بطاقة المهمة.";
+  const kind=V("rK");$("rCnt").hidden=kind!=="t";$("rPg").hidden=kind==="t";$("rPg2").hidden=kind==="t";$("rMvBox").hidden=kind!=="k";
+  if(kind==="t")return"يُضاف "+ar(parseInt(V("rC"))||0)+" أوجه تسميع ليوم "+V("rD");
+  const a=parseInt(V("rA")),b=parseInt(V("rB"))||a;if(!(a>=1))return"";const n=Math.abs(b-a)+1;
+  return(kind==="m"?"يُسجَّل حفظ ":"تُسجَّل مراجعة ")+ar(n)+" أوجه ("+rangeTxt(pageRange(a,b)).split(" · ")[0]+") ليوم "+V("rD")+(kind==="m"?" ويتحدّث موضع الحفظ إن كان ملاصقاً له، وتدخل في حساب المراجعة الصغرى.":".")})}
+function minUI(){const d=$("fSm").value==="days";$("fSdBox").hidden=!d;$("fSBox").hidden=d}
+$("fSm").addEventListener("change",minUI);
+
 window.hifzRec=()=>RC.find(r=>r.id===S.rec)||RC[0];
 window.hifzWard=()=>{const m={},td=today();const add=(t,l)=>t.p&&t.p.slice(t.dn||0).forEach(p=>{if(!m[p])m[p]=l});(S.plan?S.plan.tasks:[]).filter(t=>!t.done).forEach(t=>add(t,KN[t.k]));S.def.filter(t=>!t.due||t.due<=td).forEach(t=>add(t,KN[t.k]+" (مؤجلة)"));return m};
 
