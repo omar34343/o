@@ -1,5 +1,5 @@
-const V="v12";
-const SHELL=["./","./index.html","./mushaf/index.html","./manifest.webmanifest","./apple-touch-icon.png","./icon-192.png","./icon-512.png"].concat(Array.from({length:31},(_,i)=>"./q/"+String(i).padStart(2,"0")+".json"));
+const V="v13";
+const SHELL=["./","./index.html","./mushaf/index.html","./manifest.webmanifest","./apple-touch-icon-v2.png","./icon-192-v2.png","./icon-512-v2.png"].concat(Array.from({length:31},(_,i)=>"./q/"+String(i).padStart(2,"0")+".json"));
 self.addEventListener("install",e=>{e.waitUntil(caches.open("mz-shell-"+V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("mz-shell-")&&k!=="mz-shell-"+V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const AUD=/(^|\.)everyayah\.com$|(^|\.)archive\.org$/;
