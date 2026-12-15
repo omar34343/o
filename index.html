@@ -63,7 +63,6 @@ nav a.on{color:var(--ink);border-color:var(--gold)}
   <a href="#mushaf" data-v="mushaf">المصحف</a>
   <a href="#stats" data-v="stats">الإحصاءات</a>
   <a href="#juz" data-v="juz">الأجزاء</a>
-  <a href="#listen" data-v="listen">الاستماع</a>
   <a href="#settings" data-v="settings">الإعدادات</a>
 </div></nav>
 
@@ -88,6 +87,7 @@ h3{font-size:22px;margin:18px 0 10px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{min-height:36px;padding:0 12px;font-size:14px}
 .chips button.on{background:var(--g);color:#fff;border-color:var(--g)}
+button.lis{background:var(--red);color:#fff;border-color:var(--red)}
 a.play{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--g2);color:var(--ink);text-decoration:none;font-weight:500}
 .empty{padding:16px;border:1px dashed var(--line);border-radius:12px;color:var(--mut)}
 </style>
@@ -97,7 +97,7 @@ a.play{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;bor
   <div id="banners"></div>
   <h2 id="todayTitle">خطة اليوم</h2>
   <div id="tasks"></div>
-  <div class="row"><button id="regen">إعادة توليد خطة اليوم</button><span class="mut" style="font-size:14px">غير المنجز يُرحَّل تلقائياً إلى المؤجلات عند بداية يوم جديد</span></div>
+  <div class="row"><button id="undoBtn">↶ تراجع عن آخر خطوة</button><button id="regen">إعادة توليد خطة اليوم</button><span class="mut" style="font-size:14px">غير المنجز يُرحَّل تلقائياً إلى المؤجلات عند بداية يوم جديد</span></div>
   <h3>المراجعات المؤجلة</h3>
   <div id="deferred"></div>
 </section>
@@ -141,32 +141,7 @@ a.play{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;bor
   <div class="jgrid" id="jgrid"></div>
 </section>
 
-<style>
-.reciters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.reciters button{min-height:64px;line-height:1.3}
-.reciters button.on{background:var(--g);color:#fff;border-color:var(--g)}
-.reciters small{display:block;font-size:13px;opacity:.8}
-@media(max-width:520px){.reciters{grid-template-columns:minmax(0,1fr)}}
-.player{margin-top:14px;padding:16px;border-radius:14px;background:var(--g);color:#fff}
-.player a.go{display:flex;justify-content:center;align-items:center;min-height:52px;border-radius:12px;background:#d9b05a;color:#14201d;text-decoration:none;font-weight:700;font-size:18px;margin-top:12px}
-.player .row button{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
-.player select{background:#fff;color:#14201d}
-.slist{display:grid;gap:6px}
-.slist div{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
-</style>
-<section id="v-listen">
-  <h2>الاستماع للمصحف</h2>
-  <div class="reciters" id="reciters"></div>
-  <div class="player">
-    <label for="surahSel">السورة</label>
-    <select id="surahSel"></select>
-    <div class="row"><button id="prevS">السورة السابقة</button><button id="nextS">السورة التالية</button></div>
-    <a class="go" id="goPlay" href="#" target="_blank" rel="noopener">▶ تشغيل</a>
-    <div style="font-size:13px;opacity:.85;margin-top:8px">يفتح التشغيل في مشغّل المتصفح: مصحف الحدر لأحمد ديبان من أرشيف archive.org، وعلي جابر وسعود الشريم من mp3quran.net.</div>
-  </div>
-  <h3>سور ورد اليوم</h3>
-  <div class="slist" id="todaySurahs"></div>
-</section>
+
 
 <style>
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -197,8 +172,19 @@ textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid var(--li
     <div><label for="fRec">القارئ المفضّل</label><select id="fRec"></select></div>
     <div class="full row"><button class="pri" type="submit" id="saveBtn">حفظ</button><span id="saveMsg" class="mut" role="status"></span></div>
   </form>
+  <h3>العمل دون إنترنت</h3>
+  <p class="mut" id="offSt">يعمل التطبيق دون إنترنت بعد أول فتح. حمّل خط المصحف والتلاوات ليعمل كل شيء دون اتصال.</p>
+  <div class="row"><button class="pri" id="dlText">تحميل المصحف (الخط) — نحو 37 م.ب</button></div>
+  <div class="form" style="margin-top:12px">
+    <div><label for="dlRec">القارئ</label><select id="dlRec"></select></div>
+    <div><label for="dlRange">المقدار</label><select id="dlRange"><option value="ward">ورد اليوم والمؤجلات</option><option value="mem">كل ما حفظته</option><option value="juz">جزء محدد</option><option value="all">المصحف كاملاً</option></select></div>
+    <div id="dlJuzBox" hidden><label for="dlJuz">الجزء</label><select id="dlJuz"></select></div>
+  </div>
+  <div class="row"><button class="pri" id="dlAudio">تحميل التلاوة</button><button id="dlStop">إيقاف التحميل</button><button id="dlClear">حذف التلاوات المحمّلة</button></div>
+  <div class="bar"><i id="dlBar" style="width:0"></i></div>
+  <div id="dlMsg" class="mut" role="status"></div>
   <h3>نسخة احتياطية</h3>
-  <p class="mut">تُحفظ بياناتك تلقائياً في حسابك. ويمكنك أيضاً نسخها يدوياً واستعادتها.</p>
+  <p class="mut">تُحفظ بياناتك تلقائياً في هذا الجهاز. ويمكنك أيضاً نسخها يدوياً واستعادتها.</p>
   <div class="row"><button id="copyBk">نسخ البيانات</button><button id="impBk">استعادة من النص الملصق</button><button id="resetBtn">مسح كل البيانات</button></div>
   <textarea id="bkText" aria-label="نص النسخة الاحتياطية" placeholder="الصق هنا نص النسخة الاحتياطية"></textarea>
   <div id="resetBox"></div>
@@ -206,6 +192,16 @@ textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid var(--li
 
 </main>
 
+<style>
+#ubar{position:fixed;z-index:70;bottom:16px;left:50%;transform:translateX(-50%);display:none;gap:12px;align-items:center;background:#1d2b28;color:#fff;border-radius:14px;padding:6px 8px 6px 16px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:94vw}
+#ubar.on{display:flex}
+#ubar button{background:#d9b05a;color:#14201d;border:0;font-weight:700}
+#mzw{position:fixed;inset:0;z-index:90;background:#fdf8f2}
+#mzw[hidden]{display:none}
+#mzw iframe{width:100%;height:100%;border:0;display:block}
+</style>
+<div id="ubar" role="status"><span id="umsg"></span><button id="ubtn">↶ تراجع</button></div>
+<div id="mzw" hidden><iframe id="mzf" title="المصحف" allow="autoplay"></iframe></div>
 <script>
 {
 const SN="الفاتحة,البقرة,آل عمران,النساء,المائدة,الأنعام,الأعراف,الأنفال,التوبة,يونس,هود,يوسف,الرعد,إبراهيم,الحجر,النحل,الإسراء,الكهف,مريم,طه,الأنبياء,الحج,المؤمنون,النور,الفرقان,الشعراء,النمل,القصص,العنكبوت,الروم,لقمان,السجدة,الأحزاب,سبأ,فاطر,يس,الصافات,ص,الزمر,غافر,فصلت,الشورى,الزخرف,الدخان,الجاثية,الأحقاف,محمد,الفتح,الحجرات,ق,الذاريات,الطور,النجم,القمر,الرحمن,الواقعة,الحديد,المجادلة,الحشر,الممتحنة,الصف,الجمعة,المنافقون,التغابن,الطلاق,التحريم,الملك,القلم,الحاقة,المعارج,نوح,الجن,المزمل,المدثر,القيامة,الإنسان,المرسلات,النبأ,النازعات,عبس,التكوير,الانفطار,المطففين,الانشقاق,البروج,الطارق,الأعلى,الغاشية,الفجر,البلد,الشمس,الليل,الضحى,الشرح,التين,العلق,القدر,البينة,الزلزلة,العاديات,القارعة,التكاثر,العصر,الهمزة,الفيل,قريش,الماعون,الكوثر,الكافرون,النصر,المسد,الإخلاص,الفلق,الناس".split(",");
@@ -303,13 +299,15 @@ function taskCard(t,isDef){
  const first=t.p?surahAt(t.k==="m"&&S.dir==="back"?Math.min(...t.p):Math.min(...t.p)):0;
  const rec=RC.find(r=>r.id===S.rec)||RC[0];
  const head=`<div class="task-h"><b>${KN[t.k]}${isDef?' <span class="mut" style="font-size:14px">من '+esc(t.date)+'</span>':''}</b>${isDef?`<span class="tag ${t.pri}">${PRI[t.pri]}</span>`:`<span class="mut">${ar(t.dn)} / ${ar(tot)} ${t.k==="t"?"أوجه":"أوجه"}</span>`}</div>`;
- if(t.done)return`<div class="card done">${head}<div class="rng">${rng}</div><div class="mut">${t.deferred?"أُجِّل الباقي إلى المؤجلات":"تمّ بحمد الله ✓"}</div></div>`;
+ if(t.done)return`<div class="card done">${head}<div class="rng">${rng}</div><div class="mut">${t.tmr?"أُجِّل إلى الغد":t.deferred?"أُجِّل الباقي إلى المؤجلات":"تمّ بحمد الله ✓"}</div></div>`;
  const deferBtns=(!isDef&&t.k!=="m"&&t.k!=="t")?`<div class="row"><span class="mut" style="font-size:14px">تأجيل بأولوية:</span><div class="chips">${Object.keys(PRI).map(k=>`<button data-act="defer" data-id="${t.id}" data-pri="${k}">${PRI[k]}</button>`).join("")}</div></div>`:"";
  const priBtns=isDef?`<div class="row"><span class="mut" style="font-size:14px">الأولوية:</span><div class="chips">${Object.keys(PRI).map(k=>`<button class="${t.pri===k?"on":""}" data-act="pri" data-id="${t.id}" data-pri="${k}">${PRI[k]}</button>`).join("")}</div><button data-act="drop" data-id="${t.id}">حذف</button></div>`:"";
  const openM=t.p?`<button data-act="openM" data-p="${Math.min(...t.p.slice(t.dn).concat(t.dn<t.p.length?[]:t.p))}">افتح في المصحف</button>`:"";
- const listen=t.p?`<a class="play" href="${rec.u+String(first+1).padStart(3,"0")}.mp3" target="_blank" rel="noopener">▶ ${SN[first]} — ${rec.n}</a>`:"";
+ const rest=t.p?(t.dn<t.p.length?t.p.slice(t.dn):t.p):null;
+ const listen=rest?`<button class="lis" data-act="listen" data-p="${Math.min(...rest)}" data-e="${Math.max(...rest)}">▶ استماع</button>`:"";
+ const tmr=`<button data-act="tmr" data-id="${t.id}">إلى الغد</button>`;
  return`<div class="card">${head}<div class="rng">${rng}</div><div class="bar"><i style="width:${pc}%"></i></div>
- <div class="row"><button class="pri" data-act="done" data-id="${t.id}">تمّ كاملاً</button><input type="number" min="1" max="${tot-t.dn}" id="n-${t.id}" aria-label="عدد الأوجه المنجزة" placeholder="أوجه"><button data-act="part" data-id="${t.id}">سجّل جزئياً</button>${openM}${listen}</div>${deferBtns}${priBtns}</div>`;
+ <div class="row"><button class="pri" data-act="done" data-id="${t.id}">تمّ كاملاً</button><input type="number" min="1" max="${tot-t.dn}" id="n-${t.id}" aria-label="عدد الأوجه المنجزة" placeholder="أوجه"><button data-act="part" data-id="${t.id}">سجّل جزئياً</button>${listen}${openM}${tmr}</div>${deferBtns}${priBtns}</div>`;
 }
 function renderToday(){
  const b=[];
@@ -320,8 +318,10 @@ function renderToday(){
  $("todayTitle").textContent="خطة اليوم — "+new Date().toLocaleDateString("ar-SA-u-ca-islamic-umalqura",{weekday:"long",day:"numeric",month:"long"});
  const ts=S.plan?S.plan.tasks:[];
  $("tasks").innerHTML=ts.length?ts.map(t=>taskCard(t,false)).join(""):`<div class="empty">لا مهام لليوم. عدّل الأعداد اليومية من الإعدادات.</div>`;
- const d=[...S.def].sort((x,y)=>PRO[x.pri]-PRO[y.pri]||x.date.localeCompare(y.date));
+ const td=today(),later=S.def.filter(x=>x.due&&x.due>td);
+ const d=S.def.filter(x=>!x.due||x.due<=td).sort((x,y)=>PRO[x.pri]-PRO[y.pri]||x.date.localeCompare(y.date));
  $("deferred").innerHTML=d.length?d.map(t=>taskCard(t,true)).join(""):`<div class="empty">لا توجد مراجعات مؤجلة.</div>`;
+ $("deferred").insertAdjacentHTML("beforeend",later.length?`<div class="mut" style="margin-top:8px">مؤجل إلى الغد: ${ar(later.length)} — يظهر هنا صباح الغد.</div>`:"");
 }
 function renderStats(){
  const days=Object.keys(S.log).sort();let tm=0,tr=0,tt=0;days.forEach(k=>{tm+=S.log[k].m;tr+=S.log[k].r;tt+=S.log[k].t});
@@ -338,25 +338,14 @@ function renderJuz(){
  let h="";for(let j=1;j<=30;j++){const f=juzFull(j),pt=juzPart(j),c=f?juzCount(j):0;h+=`<div class="jc ${f?"full":""}"><div class="n">الجزء ${ar(j)}</div><div class="mut" style="font-size:13px">${f?"محفوظ":pt?"محفوظ جزئياً":"لم يُحفظ"}</div><div class="c">${f?"×"+ar(c):"—"}</div><div class="mut" style="font-size:13px">${f?"مرات المراجعة":"&nbsp;"}</div><div class="row">${f?`<button data-act="jplus" data-j="${j}" aria-label="أضف مراجعة للجزء ${j}">+١</button><button data-act="jminus" data-j="${j}" aria-label="أنقص مراجعة للجزء ${j}">−١</button>`:""}</div><label><input type="checkbox" data-act="jsel" data-j="${j}" ${S.pause.juz.includes(j)?"checked":""}> للوقفة</label></div>`}
  $("jgrid").innerHTML=h;
 }
-function renderListen(){
- $("reciters").innerHTML=RC.map(r=>`<button class="${S.rec===r.id?"on":""}" data-act="rec" data-r="${r.id}">${r.n}<small>${r.d}</small></button>`).join("");
- const sel=$("surahSel");if(!sel.options.length)sel.innerHTML=SN.map((n,i)=>`<option value="${i}">${ar(i+1)}. ${n}</option>`).join("");
- if(sel.dataset.init!=="1"){sel.value=String(surahAt(S.front));sel.dataset.init="1"}
- updPlay();
- const pages=new Set();(S.plan?S.plan.tasks:[]).forEach(t=>t.p&&t.p.forEach(p=>pages.add(p)));
- const ss=new Set();pages.forEach(p=>ss.add(surahAt(p)));
- const rec=RC.find(r=>r.id===S.rec)||RC[0];
- $("todaySurahs").innerHTML=ss.size?[...ss].sort((a,b)=>a-b).map(i=>`<div><span>${ar(i+1)}. ${SN[i]}</span><a class="play" href="${rec.u+String(i+1).padStart(3,"0")}.mp3" target="_blank" rel="noopener">▶ ${rec.n}</a></div>`).join(""):`<div class="empty">لا سور في ورد اليوم بعد.</div>`;
-}
-function updPlay(){const i=+$("surahSel").value,rec=RC.find(r=>r.id===S.rec)||RC[0];$("goPlay").href=rec.u+String(i+1).padStart(3,"0")+".mp3";$("goPlay").textContent="▶ تشغيل سورة "+SN[i]+" — "+rec.n}
 function fillForm(){
  $("fName").value=S.name;$("fDir").value=S.dir;$("fSurah").value=String(S.pos?.s??surahAt(S.front));$("fAyah").value=S.pos?.a??"";$("fPage").value=S.front;
  $("fTs").checked=!!S.types.s;$("fTk").checked=!!S.types.k;$("fM").value=S.daily.m;$("fS").value=S.daily.s;$("fK").value=S.daily.k;$("fT").value=S.daily.t;$("fKd").value=S.kdir;$("fPe").value=S.pauseEvery;$("fRec").value=S.rec;dirLabels();
 }
 function dirLabels(){const b=$("fDir").value==="back",o=$("fKd").options;o[0].text=b?"من الناس إلى موضع الحفظ":"من الفاتحة إلى موضع الحفظ";o[1].text=b?"من موضع الحفظ إلى الناس":"من موضع الحفظ إلى الفاتحة"}
-function render(){renderHeader();renderToday();renderStats();renderJuz();renderListen();
+function render(){renderHeader();renderToday();renderStats();renderJuz();
  $("setTitle").textContent=S.name?"البيانات الأساسية":"مرحباً بك — سجِّل بياناتك لنبدأ";$("saveBtn").textContent=S.name?"حفظ":"ابدأ رحلتي"}
-function show(){let v=(location.hash||"#today").slice(1);if(!S.name)v="settings";if(v==="mushaf"){if(window.openMushaf)window.openMushaf();v="today"}if(!["today","stats","juz","listen","settings"].includes(v))v="today";document.querySelectorAll("main section").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===v))}
+function show(){let v=(location.hash||"#today").slice(1);if(!S.name)v="settings";if(v==="mushaf"){if(window.openMushaf)window.openMushaf();v="today"}if(!["today","stats","juz","settings"].includes(v))v="today";document.querySelectorAll("main section").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===v))}
 
 /* ---------- events ---------- */
 $("fSurah").innerHTML=SN.map((n,i)=>`<option value="${i}">${ar(i+1)}. ${n}</option>`).join("");
@@ -377,41 +366,101 @@ $("setForm").addEventListener("submit",e=>{e.preventDefault();
 });
 function regen(force){if(S.plan&&S.plan.date===today()&&S.plan.before){const touched=S.plan.tasks.some(t=>t.k!=="m"&&t.k!=="t"&&t.dn>0);if(!touched){S.mp=S.plan.before.mp;S.kCycles=S.plan.before.kc;S.pause.idx=S.plan.before.pi;S.pause.rounds=S.plan.before.pr}}
  const keep=S.plan&&S.plan.date===today()?S.plan.tasks.filter(t=>t.done&&!t.deferred):[];genPlan();if(keep.length){const ks=new Set(keep.map(t=>t.k));S.plan.tasks=keep.concat(S.plan.tasks.filter(t=>!ks.has(t.k)||t.k==="t"&&!keep.some(x=>x.k==="t")))}}
-$("regen").addEventListener("click",()=>{regen();save();render()});
-$("surahSel").addEventListener("change",updPlay);
-$("prevS").addEventListener("click",()=>{const s=$("surahSel");s.value=String(Math.max(0,+s.value-1));updPlay()});
-$("nextS").addEventListener("click",()=>{const s=$("surahSel");s.value=String(Math.min(113,+s.value+1));updPlay()});
+$("regen").addEventListener("click",()=>{snap("أُعيد توليد خطة اليوم");regen();save();render()});
 $("copyBk").addEventListener("click",async()=>{const t=JSON.stringify(S);$("bkText").value=t;try{await navigator.clipboard.writeText(t);$("saveMsg").textContent="";$("copyBk").textContent="نُسخت ✓"}catch(e){$("copyBk").textContent="انسخ النص من المربع"}setTimeout(()=>$("copyBk").textContent="نسخ البيانات",2500)});
-$("impBk").addEventListener("click",()=>{try{const o=JSON.parse($("bkText").value);if(!o||typeof o!=="object"||!Array.isArray(o.pr))throw 0;S=Object.assign(fresh(),o);save();boot();$("impBk").textContent="تمت الاستعادة ✓"}catch(e){$("impBk").textContent="النص غير صالح"}setTimeout(()=>$("impBk").textContent="استعادة من النص الملصق",2500)});
-$("resetBtn").addEventListener("click",()=>{$("resetBox").innerHTML=`<div class="banner red" style="margin-top:12px">سيُمسح كل شيء: الإحصاءات والمؤجلات وعدّادات الأجزاء. هل أنت متأكد؟<div class="row"><button class="pri" data-act="resetYes">نعم، امسح</button><button data-act="resetNo">تراجع</button></div></div>`});
+$("impBk").addEventListener("click",()=>{try{const o=JSON.parse($("bkText").value);if(!o||typeof o!=="object"||!Array.isArray(o.pr))throw 0;snap("استُعيدت البيانات");S=Object.assign(fresh(),o);save();boot();$("impBk").textContent="تمت الاستعادة ✓"}catch(e){$("impBk").textContent="النص غير صالح"}setTimeout(()=>$("impBk").textContent="استعادة من النص الملصق",2500)});
+$("resetBtn").addEventListener("click",()=>{$("resetBox").innerHTML=`<div class="banner red" style="margin-top:12px">سيُمسح كل شيء: الإحصاءات والمؤجلات وعدّادات الأجزاء. ويمكنك التراجع بعدها. هل أنت متأكد؟<div class="row"><button class="pri" data-act="resetYes">نعم، امسح</button><button data-act="resetNo">إلغاء</button></div></div>`});
 window.addEventListener("hashchange",show);
-document.addEventListener("change",e=>{const el=e.target;if(el.dataset.act==="jsel"){const j=+el.dataset.j;S.pause.juz=el.checked?[...new Set([...S.pause.juz,j])]:S.pause.juz.filter(x=>x!==j);if(S.pause.on)S.pause.idx=0;save();renderJuz();renderToday()}});
+
+/* ---------- undo ---------- */
+const UNDO=[];let ut=null;
+function snap(msg){UNDO.push(JSON.stringify(S));if(UNDO.length>50)UNDO.shift();umsg(msg)}
+function umsg(msg){$("umsg").textContent=msg;$("ubar").classList.add("on");$("ubtn").hidden=!UNDO.length;clearTimeout(ut);ut=setTimeout(()=>$("ubar").classList.remove("on"),7000)}
+function undo(){if(!UNDO.length)return;S=Object.assign(fresh(),JSON.parse(UNDO.pop()));save();fillForm();render();show();umsg(UNDO.length?"تم التراجع — يمكنك التراجع أكثر":"تم التراجع")}
+$("ubtn").addEventListener("click",undo);
+$("undoBtn").addEventListener("click",()=>{if(UNDO.length)undo();else umsg("لا توجد خطوات للتراجع عنها")});
+const tomorrow=()=>{const d=new Date();d.setDate(d.getDate()+1);return today(d)};
+
+document.addEventListener("change",e=>{const el=e.target;if(el.dataset.act==="jsel"){snap("عُدِّل تحديد أجزاء الوقفة");const j=+el.dataset.j;S.pause.juz=el.checked?[...new Set([...S.pause.juz,j])]:S.pause.juz.filter(x=>x!==j);if(S.pause.on)S.pause.idx=0;save();renderJuz();renderToday()}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.tagName==="INPUT")return;const a=b.dataset.act,id=b.dataset.id;
- if(a==="done"||a==="part"){const f=findTask(id);if(!f)return;const t=f.t,tot=t.k==="t"?t.n:t.p.length;let n=tot-t.dn;if(a==="part"){n=parseInt($("n-"+id).value);if(!(n>0))return $("n-"+id).focus()}work(t,n);if(f.def&&t.done)S.def=S.def.filter(x=>x.id!==id)}
- else if(a==="defer"){const f=findTask(id);if(!f)return;const t=f.t,rest=t.p.slice(t.dn);if(rest.length)S.def.push({id:uid(),k:t.k,p:rest,dn:0,pri:b.dataset.pri,date:today()});t.done=true;t.deferred=true}
- else if(a==="pri"){const f=findTask(id);if(f)f.t.pri=b.dataset.pri}
- else if(a==="drop"){S.def=S.def.filter(x=>x.id!==id)}
- else if(a==="startPauseAll"){const js=[];for(let j=1;j<=30;j++)if(juzFull(j))js.push(j);const pe=S.pauseEvery||js.length;S.pause={on:true,juz:asc()?js.slice(0,pe):js.slice(-pe),idx:0,rounds:0};S.mile=Math.floor(memJuz()/(S.pauseEvery||1));regen()}
- else if(a==="skipMile"){S.mile=Math.floor(memJuz()/(S.pauseEvery||1))}
- else if(a==="startPause"){if(!S.pause.juz.length)return;S.pause.on=true;S.pause.idx=0;S.pause.rounds=0;S.mile=S.pauseEvery>0?Math.floor(memJuz()/S.pauseEvery):0;regen()}
- else if(a==="endPause"){S.pause.on=false;regen()}
- else if(a==="selMem"){S.pause.juz=[];for(let j=1;j<=30;j++)if(juzFull(j))S.pause.juz.push(j)}
- else if(a==="selNone"){S.pause.juz=[]}
- else if(a==="jplus"||a==="jminus"){const[x,y]=juzRange(+b.dataset.j);for(let p=x;p<=y;p++)S.pr[p]=Math.max(0,(S.pr[p]||0)+(a==="jplus"?1:-1))}
- else if(a==="openM"){if(window.openMushaf)window.openMushaf(+b.dataset.p);return}
- else if(a==="rec"){S.rec=b.dataset.r;$("fRec").value=S.rec}
- else if(a==="resetYes"){S=fresh();S.ts=Date.now();$("resetBox").innerHTML="";save();boot();return}
- else if(a==="resetNo"){$("resetBox").innerHTML="";return}
+ if(a==="listen"){openMushaf(+b.dataset.p,{play:true,end:+b.dataset.e,rec:S.rec});return}
+ if(a==="openM"){openMushaf(+b.dataset.p);return}
+ if(a==="resetNo"){$("resetBox").innerHTML="";return}
+ if(a==="done"||a==="part"){const f=findTask(id);if(!f)return;const t=f.t,tot=t.k==="t"?t.n:t.p.length;let n=tot-t.dn;if(a==="part"){n=parseInt($("n-"+id).value);if(!(n>0))return $("n-"+id).focus();n=Math.min(n,tot-t.dn)}
+  snap((t.k==="t"?"سُجِّل التسميع":"سُجِّل إنجاز "+KN[t.k])+" ("+ar(n)+" أوجه)");work(t,n);if(f.def&&t.done)S.def=S.def.filter(x=>x.id!==id)}
+ else if(a==="defer"){const f=findTask(id);if(!f)return;snap("أُجِّلت "+KN[f.t.k]+" بأولوية "+PRI[b.dataset.pri]);const t=f.t,rest=t.p.slice(t.dn);if(rest.length)S.def.push({id:uid(),k:t.k,p:rest,dn:0,pri:b.dataset.pri,date:today()});t.done=true;t.deferred=true}
+ else if(a==="tmr"){const f=findTask(id);if(!f)return;const t=f.t;snap("أُجِّل "+KN[t.k]+" إلى الغد");
+  if(f.def){t.due=tomorrow()}else{if(t.p&&t.k!=="m"){const rest=t.p.slice(t.dn);if(rest.length)S.def.push({id:uid(),k:t.k,p:rest,dn:0,pri:t.k==="s"?"u":"i",date:today(),due:tomorrow()})}t.done=true;t.deferred=true;t.tmr=true}}
+ else if(a==="pri"){const f=findTask(id);if(!f||f.t.pri===b.dataset.pri)return;snap("غُيِّرت الأولوية إلى "+PRI[b.dataset.pri]);f.t.pri=b.dataset.pri}
+ else if(a==="drop"){snap("حُذفت المراجعة المؤجلة");S.def=S.def.filter(x=>x.id!==id)}
+ else if(a==="startPauseAll"){snap("بدأت وقفة المراجعة");const js=[];for(let j=1;j<=30;j++)if(juzFull(j))js.push(j);const pe=S.pauseEvery||js.length;S.pause={on:true,juz:asc()?js.slice(0,pe):js.slice(-pe),idx:0,rounds:0};S.mile=Math.floor(memJuz()/(S.pauseEvery||1));regen()}
+ else if(a==="skipMile"){snap("أُجِّلت الوقفة");S.mile=Math.floor(memJuz()/(S.pauseEvery||1))}
+ else if(a==="startPause"){if(!S.pause.juz.length)return;snap("بدأت وقفة المراجعة");S.pause.on=true;S.pause.idx=0;S.pause.rounds=0;S.mile=S.pauseEvery>0?Math.floor(memJuz()/S.pauseEvery):0;regen()}
+ else if(a==="endPause"){snap("انتهت الوقفة واستُؤنف الحفظ");S.pause.on=false;regen()}
+ else if(a==="selMem"){snap("حُدِّد كل المحفوظ للوقفة");S.pause.juz=[];for(let j=1;j<=30;j++)if(juzFull(j))S.pause.juz.push(j)}
+ else if(a==="selNone"){snap("أُلغي تحديد الأجزاء");S.pause.juz=[]}
+ else if(a==="jplus"||a==="jminus"){snap((a==="jplus"?"أُضيفت":"أُنقصت")+" مراجعة للجزء "+ar(b.dataset.j));const[x,y]=juzRange(+b.dataset.j);for(let p=x;p<=y;p++)S.pr[p]=Math.max(0,(S.pr[p]||0)+(a==="jplus"?1:-1))}
+ else if(a==="resetYes"){snap("مُسحت كل البيانات");S=fresh();S.ts=Date.now();$("resetBox").innerHTML="";save();boot();return}
  else return;
  save();render();
 });
 window.hifzRec=()=>RC.find(r=>r.id===S.rec)||RC[0];
-window.hifzWard=()=>{const m={};const add=(t,l)=>t.p&&t.p.forEach(p=>{if(!m[p])m[p]=l});(S.plan?S.plan.tasks:[]).filter(t=>!t.done).forEach(t=>add(t,KN[t.k]));S.def.forEach(t=>add(t,KN[t.k]+" (مؤجلة)"));return m};
+window.hifzWard=()=>{const m={},td=today();const add=(t,l)=>t.p&&t.p.slice(t.dn||0).forEach(p=>{if(!m[p])m[p]=l});(S.plan?S.plan.tasks:[]).filter(t=>!t.done).forEach(t=>add(t,KN[t.k]));S.def.filter(t=>!t.due||t.due<=td).forEach(t=>add(t,KN[t.k]+" (مؤجلة)"));return m};
+
+/* ---------- mushaf (same screen) ---------- */
+let mzReady=null;
+function openMushaf(p,o){const w=$("mzw"),f=$("mzf");w.hidden=false;document.body.style.overflow="hidden";
+ if(!mzReady)mzReady=new Promise(r=>{f.addEventListener("load",()=>r(),{once:true});f.src="mushaf/index.html?embed=1"});
+ mzReady.then(()=>{try{f.contentWindow.mzOpen(p||null,o||{})}catch(e){}})}
+window.openMushaf=openMushaf;
+window.closeMushaf=()=>{try{$("mzf").contentWindow.mzPause()}catch(e){}$("mzw").hidden=true;document.body.style.overflow="";if(location.hash==="#mushaf"){history.replaceState(null,"","#today");show()}};
+
+/* ---------- offline downloads ---------- */
+const QF="https://cdn.jsdelivr.net/npm/quran-qcf4@1.1.0/fonts-woff2/";
+$("dlRec").innerHTML=RC.map(r=>`<option value="${r.id}">${r.n}</option>`).join("");
+$("dlJuz").innerHTML=Array.from({length:30},(_,i)=>`<option value="${i+1}">الجزء ${ar(i+1)}</option>`).join("");
+$("dlRange").addEventListener("change",()=>$("dlJuzBox").hidden=$("dlRange").value!=="juz");
+let dlStop=false,dlBusy=false;
+const dmsg=(t,pc)=>{$("dlMsg").textContent=t;if(pc!=null)$("dlBar").style.width=pc+"%"};
+async function pool(urls,cacheName,label){if(!("caches"in window)){dmsg("المتصفح لا يدعم التخزين دون إنترنت");return}
+ if(dlBusy)return;dlBusy=true;dlStop=false;try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
+ const c=await caches.open(cacheName);let done=0,fail=0,i=0;const N=urls.length;
+ async function one(u){if(await c.match(u)){done++;return}
+  try{const r=await fetch(u,{mode:"cors"});if(!r.ok)throw 0;await c.put(u,new Response(await r.blob(),{headers:{"Content-Type":r.headers.get("Content-Type")||"application/octet-stream"}}));done++}
+  catch(e){try{const r=await fetch(u,{mode:"no-cors"});await c.put(u,r);done++}catch(e2){fail++}}}
+ async function worker(){while(i<N&&!dlStop){const u=urls[i++];await one(u);dmsg(label+": "+ar(done)+" من "+ar(N)+(fail?" · تعذّر "+ar(fail):""),Math.round((done+fail)/N*100))}}
+ await Promise.all([1,2,3,4].map(worker));dlBusy=false;
+ dmsg(dlStop?"أُوقف التحميل — "+ar(done)+" من "+ar(N):(fail?"اكتمل مع تعذّر "+ar(fail)+" ملفاً — أعد المحاولة لإكمالها":label+": اكتمل ✓ ("+ar(N)+" ملفاً)"));offState()}
+$("dlStop").addEventListener("click",()=>{dlStop=true});
+$("dlText").addEventListener("click",()=>{const u=[];for(let i=1;i<=47;i++)u.push(QF+"QCF4_Hafs_"+String(i).padStart(2,"0")+"_W.woff2");u.push(QF+"QCF4_QBSML.woff2");for(let i=0;i<31;i++)u.push(new URL("q/"+String(i).padStart(2,"0")+".json",location.href).href);
+ pool(u,"mz-static","تحميل المصحف").then(()=>{try{localStorage.setItem("hifz-text","1")}catch(e){}})});
+const chunkC=new Map();
+function qchunk(i){if(!chunkC.has(i))chunkC.set(i,fetch("q/"+String(i).padStart(2,"0")+".json").then(r=>r.json()).catch(()=>{chunkC.delete(i);return null}));return chunkC.get(i)}
+async function versesIn(pages){const out=[],seen=new Set();for(const p of pages){const o=await qchunk(Math.floor((p-1)/20));const d=o&&o[p];if(!d)continue;d.l.forEach(l=>l.forEach(w=>{if(w[1]===0&&!seen.has(w[2])){seen.add(w[2]);out.push(w[2])}}))}return out}
+$("dlAudio").addEventListener("click",async()=>{const r=RC.find(x=>x.id===$("dlRec").value)||RC[0],v=$("dlRange").value;let pages=[];
+ if(v==="ward"){const w=window.hifzWard();pages=Object.keys(w).map(Number)}
+ else if(v==="mem"){const[a,b]=memRange();for(let p=a;p<=b;p++)pages.push(p)}
+ else if(v==="juz"){const[a,b]=juzRange(+$("dlJuz").value);for(let p=a;p<=b;p++)pages.push(p)}
+ else{for(let p=1;p<=604;p++)pages.push(p)}
+ if(!pages.length){dmsg("لا صفحات لتحميلها");return}
+ pages.sort((x,y)=>x-y);dmsg("جارٍ تجهيز القائمة…",0);
+ const vs=await versesIn(pages);if(!vs.length){dmsg("تعذّر قراءة الصفحات — افتح التطبيق مع اتصال أولاً");return}
+ const p3=n=>String(n).padStart(3,"0");let urls;
+ if(r.id==="deban"){const ss=[...new Set(vs.map(k=>+k.split(":")[0]))];urls=ss.map(s=>r.u+p3(s)+".mp3")}
+ else{urls=vs.map(k=>{const[s,a]=k.split(":").map(Number);return EA[r.id]+p3(s)+p3(a)+".mp3"});urls.unshift(EA[r.id]+"001001.mp3")}
+ if(v==="all"&&!confirmAll){confirmAll=true;dmsg("المصحف كاملاً بصوت قارئ واحد يأخذ مئات الميغابايت. اضغط «تحميل التلاوة» مرة أخرى للمتابعة.");return}
+ confirmAll=false;pool(urls,"mz-audio","تحميل تلاوة "+r.n)});
+let confirmAll=false;
+const EA={jaber:"https://everyayah.com/data/Ali_Jaber_64kbps/",shuraim:"https://everyayah.com/data/Saood_ash-Shuraym_128kbps/"};
+$("dlClear").addEventListener("click",async()=>{if(!("caches"in window))return;await caches.delete("mz-audio");dmsg("حُذفت التلاوات المحمّلة",0);offState()});
+async function offState(){if(!("caches"in window))return;try{const a=await caches.open("mz-audio"),k=await a.keys(),t=await caches.open("mz-static"),tk=await t.keys();let est="";
+ if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();est=" · المساحة المستخدمة: "+ar(Math.round((e.usage||0)/1048576))+" م.ب"}
+ $("offSt").textContent=(tk.length>=79?"المصحف محمّل للعمل دون إنترنت ✓":"المصحف غير محمّل بالكامل بعد")+" · ملفات التلاوة المحمّلة: "+ar(k.length)+est}catch(e){}}
 function boot(){rollover();fillForm();render();show()}
-boot();
+boot();offState();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 setInterval(()=>{if(S.plan&&S.plan.date!==today()){rollover();render()}},60000);
 }
 </script>
-<script>window.openMushaf=p=>{location.href="mushaf/"+(p?"#"+p:"")}</script>
 </body>
 </html>

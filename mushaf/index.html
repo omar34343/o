@@ -32,6 +32,7 @@ button,select,input{font:inherit;color:inherit}
 .l span.sel{background:rgba(111,125,52,.16);border-radius:4px}
 .l span.hl{color:var(--hl);background:var(--hlbg)}
 .l span.e.hl{color:var(--hl)}
+.ward{align-self:center;font-size:12px;background:var(--olive);color:#fff;border-radius:99px;padding:1px 10px;margin-bottom:2px}
 .ld{margin:auto;color:var(--mut);font-size:15px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -42,6 +43,7 @@ button,select,input{font:inherit;color:inherit}
 <style>
 .top{position:fixed;top:0;inset-inline:0;z-index:20;background:var(--bar);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 6px) 10px 8px;display:flex;gap:8px;align-items:center;transform:translateY(-110%);transition:transform .25s}
 .top.on{transform:none}
+@media(max-width:420px){.top b{visibility:hidden}}
 .top b{flex:1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ib{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:12px;font-size:15px;padding:0 10px}
 .ib.pri{background:var(--olive);border-color:var(--olive);color:#fff}
@@ -63,7 +65,7 @@ button,select,input{font:inherit;color:inherit}
 .toast{position:fixed;z-index:40;top:calc(env(safe-area-inset-top) + 70px);left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;max-width:90vw;text-align:center}
 </style>
 <div class="top" id="top">
-  <a class="ib" href="../" style="display:flex;align-items:center;text-decoration:none">رحلة الحفظ</a>
+  <button class="ib" id="bBack">✕ رجوع</button>
   <button class="ib" id="bIndex" aria-label="الفهرس">☰ الفهرس</button>
   <b id="tTitle"></b>
   <button class="ib" id="bNight" aria-label="الوضع الليلي">◐</button>
@@ -139,7 +141,7 @@ const juzOfPage=p=>{let j=1;for(let i=0;i<30;i++)if(D.JP[i]<=p)j=i+1;return j};
 const surahOfPage=p=>{let s=1;for(let i=0;i<114;i++)if(D.SP[i]<=p)s=i+1;return s};
 
 /* ---------- state ---------- */
-const st={page:LS.get("page",1),rec:LS.get("rec","jaber"),lim:LS.get("lim","surah"),rep:LS.get("rep",1),rate:LS.get("rate",1),follow:true,night:LS.get("night",false),
+const st={page:LS.get("page",1),rec:LS.get("rec",(()=>{try{return parent.hifzRec?parent.hifzRec().id:"jaber"}catch(e){return"jaber"}})()),lim:LS.get("lim","surah"),rep:LS.get("rep",1),rate:LS.get("rate",1),follow:true,night:LS.get("night",false),
  playing:false,cur:null,phase:"v",repLeft:0,start:null,only:false,active:null,sel:null};
 if(st.night)document.documentElement.classList.add("night");
 
@@ -149,8 +151,11 @@ for(let i=1;i<=604;i++){const d=document.createElement("div");d.className="pg";d
 function loadFont(name){if(fontsOk.has(name))return Promise.resolve();if(fontsP.has(name))return fontsP.get(name);
  const file=name==="QCF4_QBSML"?"QCF4_QBSML":name+"_W";const f=new FontFace(name,`url(${CDN}fonts-woff2/${file}.woff2)`,{display:"block"});
  const pr=f.load().then(ff=>{document.fonts.add(ff);fontsOk.add(name)}).catch(()=>{});fontsP.set(name,pr);return pr}
+const chunkP=new Map(),TY=["word","end","surah_header","bismillah","quarter"];
+function loadChunk(i){if(!chunkP.has(i))chunkP.set(i,fetch("../q/"+String(i).padStart(2,"0")+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{chunkP.delete(i);return null}));return chunkP.get(i)}
+function conv(c){const pf="QCF4_Hafs_"+String(c.f).padStart(2,"0");return{lines:c.l.map(l=>({words:l.map(w=>({char:String.fromCharCode(0xF000+w[0]),type:TY[w[1]],font:w[1]===2?"QCF4_QBSML":w[1]===3?"QCF4_Hafs_01":pf,verse_key:(w[1]===0||w[1]===1)?w[2]:undefined,sura:(w[1]===2||w[1]===3)?w[2]:undefined}))}))}}
 function getPage(n){if(n<1||n>604)return Promise.resolve(null);if(cache.has(n))return Promise.resolve(cache.get(n));if(loading.has(n))return loading.get(n);
- const pr=fetch(CDN+"pages/"+p3(n)+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{cache.set(n,d);loading.delete(n);d.lines.forEach(l=>l.words.forEach(w=>{if(w.verse_key&&!vPage.has(w.verse_key))vPage.set(w.verse_key,n)}));return d}).catch(e=>{loading.delete(n);return null});
+ const pr=loadChunk(Math.floor((n-1)/20)).then(o=>{if(!o||!o[n])throw 0;const d=conv(o[n]);cache.set(n,d);loading.delete(n);d.lines.forEach(l=>l.words.forEach(w=>{if(w.verse_key&&!vPage.has(w.verse_key))vPage.set(w.verse_key,n)}));return d}).catch(()=>{loading.delete(n);return null});
  loading.set(n,pr);return pr}
 const meas=document.createElement("div");meas.style.cssText="position:absolute;visibility:hidden;white-space:nowrap;top:-9999px;font-size:100px;line-height:1";document.body.appendChild(meas);
 async function render(n){
@@ -159,7 +164,8 @@ async function render(n){
  const d=await getPage(n);if(!d){el.dataset.r="";el.innerHTML=`<div class="ld">تعذّر تحميل الصفحة — تحقّق من الاتصال ثم اسحب مجدداً</div>`;return}
  const fonts=new Set();d.lines.forEach(l=>l.words.forEach(w=>fonts.add(w.font)));await Promise.all([...fonts].map(loadFont));
  if(el.dataset.r!=="1")return;
- const s=d.surahs&&d.surahs.length?d.surahs[0].id:surahOfPage(n),j=juzOfPage(n);
+ let fv=null;for(const l of d.lines){for(const w of l.words)if(w.type==="word"){fv=w.verse_key;break}if(fv)break}
+ const s=fv?+fv.split(":")[0]:surahOfPage(n),j=juzOfPage(n);let wl=null;try{if(parent!==window&&parent.hifzWard)wl=parent.hifzWard()[n]}catch(e){}
  const lines=d.lines.map(l=>{const isHd=l.words.some(w=>w.type==="surah_header"||w.type==="bismillah");
   const sp=l.words.map(w=>{const vk=w.verse_key||(w.type==="bismillah"?"b"+w.sura:""),cls=w.type==="end"?"e":w.type==="surah_header"?"hd":w.type==="bismillah"?"bs":"w";
    return`<span class="${cls}"${vk?` data-v="${vk}"`:""} style="font-family:'${w.font}'">${w.char}</span>`}).join("");
@@ -171,7 +177,7 @@ async function render(n){
  const W=el.clientWidth-28-6,H=el.clientHeight-(el.clientHeight>0?90:0);
  let fs=Math.min(100*W/mx,(H/15)/1.55);if(n<=2)fs*=.72;fs=Math.max(12,fs);
  const short=d.lines.length<15;
- el.innerHTML=`<div class="ph"><span>${ar(s)} ${D.N[s-1]} (${ar(D.AY[s-1])})</span><span class="pn">${ar(n)}</span><span>الجزء ${ar(j)}</span></div><div class="tx${short?" short":""}" style="font-size:${fs.toFixed(2)}px">${lines.map(x=>`<div class="l${x.c?" c":""}">${x.h}</div>`).join("")}</div>`;
+ el.innerHTML=`<div class="ph"><span>${ar(s)} ${D.N[s-1]} (${ar(D.AY[s-1])})</span><span class="pn">${ar(n)}</span><span>الجزء ${ar(j)}</span></div>${wl?`<div class="ward">${wl}</div>`:""}<div class="tx${short?" short":""}" style="font-size:${fs.toFixed(2)}px">${lines.map(x=>`<div class="l${x.c?" c":""}">${x.h}</div>`).join("")}</div>`;
  meas.innerHTML="";
  paintHL(el);
 }
@@ -213,6 +219,7 @@ async function pageOfV(s,a){const k=s+":"+a;if(vPage.has(k))return vPage.get(k);
  let p=D.SP[s-1];if(a>1){for(let i=0;i<4&&!vPage.has(k);i++){await getPage(st.page+i);await getPage(p+i)}}
  if(!vPage.has(k)){/* scan forward from surah start */for(let q=p;q<=604&&!vPage.has(k);q++)await getPage(q)}return vPage.get(k)||p}
 function within(s,a){const S=st.start;if(!S)return true;if(st.only)return s===S.s&&a===S.a;
+ if(st.endPg){const pg=vPage.get(s+":"+a);return pg?pg<=st.endPg:true}
  if(st.lim==="none")return true;if(st.lim==="surah")return s===S.s;
  const pg=vPage.get(s+":"+a);if(st.lim==="page")return pg?pg===S.pg:true;if(st.lim==="juz")return pg?juzOfPage(pg)===juzOfPage(S.pg):true;return true}
 async function playFrom(s,a,opts={}){
@@ -251,7 +258,7 @@ async function startHere(){const d=await getPage(st.page);if(!d)return;let vk=nu
 function step(dir){if(!st.cur)return;const n=dir>0?(rec().k==="surah"?(st.cur[0]<114?[st.cur[0]+1,1]:null):nextV(...st.cur)):(rec().k==="surah"?prevV(st.cur[0],1)&&[Math.max(1,st.cur[0]-1),1]:prevV(...st.cur));if(n)playFrom(n[0],n[1],{only:st.only})}
 function updBtn(){$("pPlay").textContent=st.playing&&!au.paused?"❚❚":"▶";$("bListen").textContent=st.playing&&!au.paused?"❚❚ إيقاف":"▶ استماع"}
 function updNow(){const a=st.active;$("nowTxt").textContent=!a?"—":a[0]==="b"?"البسملة — "+D.N[+a.slice(1)-1]:(()=>{const[s,v]=a.split(":");return"سورة "+D.N[s-1]+" — آية "+ar(v)})();
- $("recTxt").textContent=rec().n+(st.only?" · تكرار":"");
+ $("recTxt").textContent=rec().n+(st.only?" · تكرار":"")+(st.endPg?" · حتى نهاية الورد ص "+ar(st.endPg):"");
  if("mediaSession"in navigator&&a){try{navigator.mediaSession.metadata=new MediaMetadata({title:$("nowTxt").textContent,artist:rec().n,album:"مصحف الحفظ"})}catch(e){}}}
 if("mediaSession"in navigator){try{const m=navigator.mediaSession;m.setActionHandler("play",toggle);m.setActionHandler("pause",toggle);m.setActionHandler("nexttrack",()=>step(1));m.setActionHandler("previoustrack",()=>step(-1))}catch(e){}}
 
@@ -263,7 +270,7 @@ function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";cle
 book.addEventListener("click",e=>{const w=e.target.closest("[data-v]");if(w&&w.dataset.v.includes(":")){st.sel=w.dataset.v;paintHL();
   const[s,a]=st.sel.split(":");$("actTitle").textContent="سورة "+D.N[s-1]+" — الآية "+ar(a);$("actSheet").classList.add("on");return}
  showChrome(!chrome)});
-$("aFrom").addEventListener("click",()=>{const[s,a]=st.sel.split(":").map(Number);$("actSheet").classList.remove("on");st.sel=null;playFrom(s,a)});
+$("aFrom").addEventListener("click",()=>{st.endPg=null;const[s,a]=st.sel.split(":").map(Number);$("actSheet").classList.remove("on");st.sel=null;playFrom(s,a)});
 $("aOnly").addEventListener("click",()=>{const[s,a]=st.sel.split(":").map(Number);$("actSheet").classList.remove("on");st.sel=null;if(rec().k==="surah"){toast("التكرار متاح مع علي جابر وسعود الشريم");playFrom(s,a);return}playFrom(s,a,{only:true})});
 $("aCancel").addEventListener("click",()=>{$("actSheet").classList.remove("on");st.sel=null;paintHL()});
 document.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{if(e.target===s){s.classList.remove("on");st.sel=null;paintHL()}}));
@@ -277,7 +284,7 @@ $("oRec").value=st.rec;$("oLim").value=st.lim;$("oRep").value=String(st.rep);$("
 function recUI(){const s=rec().k==="surah";$("repBox").style.display=s?"none":"";$("recNote").textContent=s?"تسجيل كامل للسورة: التمييز تقريبي حسب طول الآيات":"تمييز دقيق آية بآية"}
 recUI();
 $("oRec").addEventListener("change",e=>{st.rec=e.target.value;LS.set("rec",st.rec);recUI();updNow();if(st.cur){const c=st.cur;playFrom(c[0],c[1],{only:st.only})}});
-$("oLim").addEventListener("change",e=>{st.lim=e.target.value;LS.set("lim",st.lim)});
+$("oLim").addEventListener("change",e=>{st.endPg=null;st.lim=e.target.value;LS.set("lim",st.lim)});
 $("oRep").addEventListener("change",e=>{st.rep=+e.target.value;LS.set("rep",st.rep);if(!st.only)st.repLeft=Math.min(st.repLeft,st.rep)});
 $("oRate").addEventListener("change",e=>{st.rate=+e.target.value;LS.set("rate",st.rate);au.playbackRate=st.rate});
 $("oFollow").addEventListener("change",e=>{st.follow=e.target.checked;if(st.follow&&st.active){const pg=vPage.get(st.active);if(pg)goPage(pg,true)}updBack()});
@@ -290,6 +297,16 @@ document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",
 $("idxList").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;$("idxSheet").classList.remove("on");goPage(+b.dataset.p);showChrome(false)});
 $("goBtn").addEventListener("click",()=>{const n=parseInt($("goPage").value);if(n>=1&&n<=604){$("idxSheet").classList.remove("on");goPage(n);showChrome(false)}});
 
+/* ---------- embed ---------- */
+const EMB=new URLSearchParams(location.search).has("embed");
+$("bBack").addEventListener("click",()=>{if(EMB&&parent.closeMushaf)parent.closeMushaf();else location.href="../"});
+window.mzPause=()=>{if(st.playing)stop()};
+window.mzOpen=async(p,o={})=>{if(o.rec&&RC.some(r=>r.id===o.rec)&&o.rec!==st.rec){st.rec=o.rec;LS.set("rec",st.rec);$("oRec").value=st.rec;recUI()}
+ book.querySelectorAll('.pg[data-r="1"]').forEach(e=>{e.dataset.r="";render(+e.dataset.p)});
+ if(p)goPage(p);showChrome(true);
+ if(o.play){const d=await getPage(p||st.page);if(!d)return;let vk=null;for(const l of d.lines){for(const w of l.words)if(w.type==="word"){vk=w.verse_key;break}if(vk)break}
+  if(vk){st.endPg=o.end||null;const[s,a]=vk.split(":").map(Number);$("oFollow").checked=true;playFrom(s,a)}}
+ updNow()};
 /* ---------- start ---------- */
 const h=parseInt((location.hash||"").replace(/\D/g,""));if(h>=1&&h<=604)st.page=h;
 requestAnimationFrame(()=>{goPage(st.page);around(st.page);$("tTitle").textContent="سورة "+D.N[surahOfPage(st.page)-1]+" — ص "+ar(st.page)});
